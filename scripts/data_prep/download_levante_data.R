@@ -256,10 +256,14 @@ if (nrow(irt_mapping) == 0L) {
       model_vals <- attr(mod, "model_vals")
       group_names <- attr(mod, "group_names")
       ref_group <- group_names[1]
+      # Also export discrimination (a1) and the guessing lower bound (g), which
+      # are needed to score new respondents (e.g. models) on the same scale.
       d_params <- model_vals %>%
-        filter(name == "d", group == ref_group) %>%
+        filter(name %in% c("a1", "d", "g"), group == ref_group) %>%
         mutate(item_uid = gsub("-1$", "", item)) %>%
-        select(item_uid, difficulty = value)
+        select(item_uid, name, value) %>%
+        pivot_wider(names_from = name, values_from = value) %>%
+        select(item_uid, difficulty = d, discrimination = a1, guessing = g)
       params_path <- file.path(irt_dir, paste0(safe_name, "_item_params.csv"))
       readr::write_csv(d_params, params_path)
       message("  ", tid, ": wrote ", params_path, " (", nrow(d_params), " items)")

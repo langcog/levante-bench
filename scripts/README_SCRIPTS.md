@@ -208,6 +208,11 @@ This directory contains data acquisition, benchmark pipelines, analysis utilitie
   - **Outputs:** PNG line chart + CSV aggregate table with columns `age_bin,task_id,language,n,accuracy`
   - **Usage in dashboard:** powers `/api/human-age-accuracy` for model-vs-children comparison with shared task/language filters
   - **Example:** `python scripts/analysis/plot_human_accuracy_by_age_lines.py --trials-csv data/responses/v1/trials.csv`
+- `estimate_model_irt_ability.py`
+  - **Purpose:** score each model as a respondent on the children's IRT scale (one ability per task), test whether the children's item parameters fit the model's response pattern, and report an age equivalent only when they do
+  - **Inputs:** `--version`, `--project-root`, `--min-items`, `--min-children`, `--n-sim`, `--seed`; needs `discrimination` and `guessing` columns in `data/responses/<version>/irt_models/*_item_params.csv` (re-run `scripts/data_prep/download_levante_data.R` if missing)
+  - **Outputs:** `results/comparison/model_irt_ability.csv` (per task/model: `theta`, `theta_se`, `fit_z`, `fit_p`, `age_equivalent`, `age_status`) and `results/comparison/model_irt_item_dif.csv` (per item: model-vs-child differential item functioning)
+  - **Example:** `python scripts/analysis/estimate_model_irt_ability.py --version v1`
 
 ## Notes
 

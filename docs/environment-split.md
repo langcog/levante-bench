@@ -44,6 +44,26 @@ Run Aquila experiment:
 PYTHONPATH=src python -m levante_bench.cli experiment=configs/experiments/aquila_vl.yaml device=cuda
 ```
 
+### BabyLLaVA-V2 (`babyllava_v2`, `babyllava_v2_native`)
+
+BabyLLaVA-V2 ships as its own `llava` fork, which shares a package name with
+LLaVA-NeXT and pins versions that do not install on Python 3.12. It runs in
+`.venv-aquila` with a clone of the fork placed first on `PYTHONPATH`:
+
+```bash
+git clone https://github.com/ShawnKing98/BabyLLaVA-V2 .tmp/BabyLLaVA-V2   # tested at 986c55a
+pip install ipdb json-repair   # imported by the fork / by levante_bench
+
+PYTHONPATH=src:.tmp/BabyLLaVA-V2 python -m levante_bench.cli run-eval \
+  --model babyllava_v2 --model babyllava_v2_native \
+  --task vocab --task trog --version v1 --device cuda \
+  --true-random-option-order --num-runs 10
+```
+
+Only the inference files (2.6 GB) are downloaded from
+`wsashawn/babyllava_v2_instruction_ft`; the model needs about 2.7 GB of GPU memory.
+`aquila_vl` does not work while the fork is on `PYTHONPATH`.
+
 ## Notes
 
 - Do **not** run standard benchmark models inside `.venv-aquila`.

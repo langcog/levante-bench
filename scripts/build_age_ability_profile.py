@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Build age->mean IRT ability (theta) profile from LEVANTE child trial + IRT data.
+"""Build age->mean IRT ability (theta) profile from LEVANTE child scores.
 
-Joins data/responses/<version>/trials.csv (default: v2) with per-task
-irt_models/*_ability_scores.csv (run_id, ability, se), then bins by rounded age
-in whole years and writes shared/persona/age_task_ability.json:
+Reads data/responses/<version>/scores.csv (one row per run: task_id, run_id,
+score, score_type, age, dataset), keeps the IRT ability scores, bins by rounded
+age in whole years and writes shared/persona/age_task_ability.json:
 
     { "<task_id>": { "<ageYears>": { "theta": float, "n": int }, ... }, ... }
 
@@ -11,13 +11,13 @@ Also writes shared/persona/age_task_ability_by_country.json:
 
     { "<country>": { "<task_id>": { "<ageYears>": { "theta", "n" }, ... }, ... }, ... }
 
-Only tasks with an IRT ability file are included (egma-math, vocab, trog,
-mental-rotation, matrix-reasoning, theory-of-mind today). Tasks without IRT
-models keep accuracy-only persona hints.
+scores.csv holds the official LEVANTE scores, so it covers every scored run,
+including children under 5. Vocab is scored with one model per language, so its
+pooled (not by-country) rows average over language-specific scales.
 
 Usage:
     python scripts/build_age_ability_profile.py
-    python scripts/build_age_ability_profile.py --version v1
+    python scripts/build_age_ability_profile.py --version v2
 """
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ import argparse
 import csv
 import json
 import sys
-from collections import Counter, defaultdict
+from collections import defaultdict
 from pathlib import Path
 
 _SCRIPTS = Path(__file__).resolve().parent
@@ -49,30 +49,6 @@ INCLUDED_TASKS = {
 }
 
 
-def load_ability(irt_dir: Path, task_id: str) -> dict[str, tuple[float, float]]:
-    """run_id -> (ability, se)"""
-    path = irt_dir / f"{task_id}_ability_scores.csv"
-    if not path.is_file():
-        return {}
-    out: dict[str, tuple[float, float]] = {}
-    with path.open(newline="") as f:
-        reader = csv.DictReader(f)
-        for row in reader:
-            rid = row.get("run_id", "").strip()
-            if not rid:
-                continue
-            try:
-                ability = float(row["ability"])
-            except (TypeError, ValueError, KeyError):
-                continue
-            try:
-                se = float(row.get("se") or "nan")
-            except (TypeError, ValueError):
-                se = float("nan")
-            out[rid] = (ability, se)
-    return out
-
-
 def _write_profile(path: Path, profile: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(profile, indent=2) + "\n")
@@ -86,8 +62,7 @@ def main() -> None:
         default=DEFAULT_RESPONSES_VERSION,
         help=f"data/responses/<version> (default: {DEFAULT_RESPONSES_VERSION})",
     )
-    ap.add_argument("--trials", type=Path, default=None)
-    ap.add_argument("--irt-dir", type=Path, default=None)
+    ap.add_argument("--scores", type=Path, default=None)
     ap.add_argument("--out", type=Path, default=here / "shared" / "persona" / "age_task_ability.json")
     ap.add_argument(
         "--out-by-country",
@@ -96,56 +71,33 @@ def main() -> None:
     )
     ap.add_argument("--min-runs", type=int, default=MIN_RUNS_DEFAULT)
     args = ap.parse_args()
-    resp = here / "data" / "responses" / args.version
-    if args.trials is None:
-        args.trials = resp / "trials.csv"
-    if args.irt_dir is None:
-        args.irt_dir = resp / "irt_models"
-
-    # (task_id, run_id) -> ages / sites
-    run_age: dict[tuple[str, str], list[float]] = defaultdict(list)
-    run_sites: dict[tuple[str, str], list[str]] = defaultdict(list)
-    with args.trials.open(newline="") as f:
-        reader = csv.DictReader(f)
-        for row in reader:
-            task = row.get("task_id")
-            if task not in INCLUDED_TASKS:
-                continue
-            rid = row.get("run_id", "").strip()
-            if not rid:
-                continue
-            try:
-                age = float(row["age"])
-            except (TypeError, ValueError, KeyError):
-                continue
-            run_age[(task, rid)].append(age)
-            site = (row.get("site") or "").strip()
-            if site:
-                run_sites[(task, rid)].append(site)
+    if args.scores is None:
+        args.scores = here / "data" / "responses" / args.version / "scores.csv"
 
     # (task_id, ageYears) -> list of theta
     agg: dict[tuple[str, int], list[float]] = defaultdict(list)
     # (country, task_id, ageYears) -> list of theta
     agg_c: dict[tuple[str, str, int], list[float]] = defaultdict(list)
 
-    for task in INCLUDED_TASKS:
-        ability_by_run = load_ability(args.irt_dir, task)
-        if not ability_by_run:
-            continue
-        for (t, rid), ages in run_age.items():
-            if t != task:
+    seen: set[tuple[str, str]] = set()
+    with args.scores.open(newline="") as f:
+        for row in csv.DictReader(f):
+            task = row.get("task_id")
+            if task not in INCLUDED_TASKS or row.get("score_type") != "ability":
                 continue
-            if rid not in ability_by_run:
+            run = (task, row.get("run_id", "").strip())
+            if not run[1] or run in seen:
                 continue
-            theta, _se = ability_by_run[rid]
-            age_years = int(round(sum(ages) / len(ages)))
+            try:
+                theta = float(row["score"])
+                age_years = int(round(float(row["age"])))
+            except (TypeError, ValueError, KeyError):
+                continue
+            seen.add(run)
             agg[(task, age_years)].append(theta)
-            sites = run_sites.get((task, rid), [])
-            if sites:
-                site = Counter(sites).most_common(1)[0][0]
-                country = site_to_country(site)
-                if country:
-                    agg_c[(country, task, age_years)].append(theta)
+            country = site_to_country(row.get("dataset"))
+            if country:
+                agg_c[(country, task, age_years)].append(theta)
 
     profile: dict[str, dict[str, dict]] = defaultdict(dict)
     for (task, age_years), thetas in sorted(agg.items()):
@@ -173,8 +125,7 @@ def main() -> None:
             "site_to_country": SITE_TO_COUNTRY,
             "min_runs": args.min_runs,
             "responses_version": args.version,
-            "trials": str(args.trials),
-            "irt_dir": str(args.irt_dir),
+            "scores": str(args.scores),
         },
         **{c: dict(sorted(tasks.items())) for c, tasks in sorted(by_country.items())},
     }

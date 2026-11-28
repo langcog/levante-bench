@@ -36,9 +36,14 @@ python scripts/build_age_accuracy_profile.py --version v1 # frozen April tree
 than `--min-samples` trials, and writes `age_task_accuracy.json` plus
 `age_task_accuracy_by_country.json` (site → `de`/`co`/`ca` via `scripts/site_country.py`).
 
-**Ability profile:** joins `trials.csv` (age + site per `run_id`) with `irt_models/*_ability_scores.csv`,
-bins by rounded age, and writes `age_task_ability.json` plus `age_task_ability_by_country.json`
-(tasks that have IRT ability only).
+**Ability profile:** reads the official ability scores in `scores.csv` (one row per run, with age
+and dataset), bins by rounded age, and writes `age_task_ability.json` plus
+`age_task_ability_by_country.json`. Vocab is scored with one model per language, so its pooled
+rows average over language-specific scales; the by-country rows do not.
+
+**Children under 5:** rows for ages 2–4 come almost entirely from adaptive sessions at US sites, so
+they exist only in the pooled tables (no country rows), and their accuracy is accuracy on the
+easier items those children were given, not on the whole item bank.
 
 Included tasks for accuracy:
 `egma-math, matrix-reasoning, mental-rotation, theory-of-mind, trog, vocab,

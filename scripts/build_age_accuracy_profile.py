@@ -108,7 +108,7 @@ def main() -> None:
             cell = agg[(task, age_years)]
             cell[0] += correct
             cell[1] += 1
-            country = site_to_country(row.get("site"))
+            country = site_to_country(row.get("site") or row.get("dataset"))
             if country:
                 ccell = agg_c[(country, task, age_years)]
                 ccell[0] += correct

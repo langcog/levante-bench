@@ -1,4 +1,4 @@
-"""Map LEVANTE pilot `site` codes to ISO-ish country keys used in persona profiles.
+"""Map LEVANTE pilot `site` / `dataset` codes to ISO-ish country keys used in persona profiles.
 
 Shared by build_age_accuracy_profile.py and build_age_ability_profile.py.
 Unknown / NA / blank sites are omitted from country-stratified tables (they still
@@ -20,4 +20,8 @@ def site_to_country(site: str | None) -> str | None:
     s = str(site).strip()
     if not s or s.upper() == "NA":
         return None
-    return SITE_TO_COUNTRY.get(s)
+    # Dataset names extend the site code, e.g. `pilot_uniandes_co_bogota`.
+    for site, country in SITE_TO_COUNTRY.items():
+        if s == site or s.startswith(site + "_"):
+            return country
+    return None

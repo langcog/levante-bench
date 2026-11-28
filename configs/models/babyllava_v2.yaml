@@ -1,0 +1,17 @@
+# BabyLLaVA-V2: the BabyVLM-V2 "baby model" (arXiv 2512.10932), trained from
+# scratch on SAYCam (478 hours of infant head-camera video, ages 6-32 months)
+# and instruction-tuned on DevCV Toolbox tasks. 1.3B parameters.
+#
+# Run in `.venv-aquila` with a BabyLLaVA-V2 clone first on PYTHONPATH; see
+# docs/environment-split.md. Uses the benchmark's standard prompt wording.
+# `babyllava_v2_native` uses the model's own Picture Vocabulary prompt format.
+
+name: babyllava_v2
+size: 1.3B
+hf_name: wsashawn/babyllava_v2_instruction_ft
+dtype: float16
+conv_template: baby_v1
+native_prompt: false
+# The model answers with a bare letter; it was never trained on JSON output.
+use_json_format: false
+max_new_tokens: 8

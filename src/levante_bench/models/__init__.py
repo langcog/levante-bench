@@ -16,6 +16,7 @@ for _module_name in (
     "internvl35",
     "tinyllava",
     "aquila_vl",
+    "babyllava_v2",
     "gemma3",
     "gemma4",
     "molmo2",

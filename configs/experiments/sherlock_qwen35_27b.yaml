@@ -1,0 +1,10 @@
+# Full vocabulary evaluation. Review the five-item pilot before submitting.
+models:
+  - name: qwen35
+    size: 27B
+    dtype: bfloat16
+    attn_implementation: sdpa
+tasks: [vocab]
+batch_size: 1
+num_runs: 1
+true_random_option_order: false

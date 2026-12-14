@@ -2,6 +2,13 @@
 
 Extensible Python-first benchmark comparing VLMs (CLIP-style and LLaVA-style) to children's behavioral data from LEVANTE. R is used for downloading trials (Redivis), fetching IRT models, and for statistical comparison; Python is used for config, data loaders, model adapters, and the evaluation runner.
 
+## Stanford Sherlock
+
+Edit locally in Cursor, submit a source snapshot through Slurm, and fetch results
+from WSL/Linux. See the [Sherlock runbook](scripts/sherlock/README.md) and
+[Cursor skill](.cursor/skills/sherlock/SKILL.md). Preview without connecting:
+`python3 scripts/sherlock/launch.py probe`. The Marlowe wrappers are separate.
+
 ## Install (pinned)
 
 ```bash

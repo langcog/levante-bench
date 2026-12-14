@@ -149,11 +149,20 @@ pyarrow and json-repair. The separate Linux pins use pyproject's vlm extra
 with the three core versions from uv.lock, not the older requirements.txt.
 Regenerate only on a reviewed dependency change, then create a new setup ID:
 
-    uv pip compile --python-version 3.12 --python-platform x86_64-manylinux_2_28 --extra vlm pyproject.toml -c <(printf '%s\n' torch==2.11.0 torchvision==0.26.0 transformers==5.3.0) --no-header --no-annotate --no-emit-index-url -o scripts/sherlock/requirements-py312.txt
+    uv pip compile --python-version 3.12 --python-platform x86_64-manylinux_2_17 --extra vlm pyproject.toml --index https://download.pytorch.org/whl/cu124 --index-strategy unsafe-best-match --only-binary :all: --overrides <(printf '%s\n' 'torch==2.6.0+cu124' 'torchvision==0.21.0+cu124' 'transformers==5.3.0' 'pyarrow==18.1.0') --no-header --no-annotate --emit-index-url --emit-build-options -o scripts/sherlock/requirements-py312.txt
 
-This resolves a CUDA 13 runtime. If the driver or compute-node network is
-incompatible, stop and diagnose; do not blindly load a CUDA toolkit, change
-the global lock or downgrade the experiment. Check the setup log for module,
+Sherlock nodes are CentOS 7 (glibc 2.17). Torch 2.11 wheels are
+manylinux_2_28 and the PyPI build is CUDA 13, which driver 550 cannot load.
+These pins use torch 2.6.0+cu124, whose CUDA libraries need glibc 2.16 and
+match the probed CUDA 12.4 driver. Torchvision stays on the 0.21 release
+that belongs to that torch. PyArrow 23+ has no CentOS 7 wheel, so the pin
+is 18.1.0. Resolution allows wheels only. The model, BF16, and SDPA are
+unchanged.
+The setup install uses `--index-strategy unsafe-best-match` so exact pins
+can come from PyPI when the CUDA index also publishes that package name.
+If the driver or compute-node network is incompatible, stop and diagnose;
+do not blindly load a CUDA toolkit, change the global lock, or downgrade
+the experiment. Check the setup log for module,
 wheel or network issues. Environment readiness hashes must match the snapshot.
 
     bash -n scripts/sherlock/job.sbatch

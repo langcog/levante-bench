@@ -26,7 +26,7 @@ if [[ $1 == setup ]]; then
     mkdir "$envdir"
     uv venv --python "$UV_PYTHON" "$envdir/venv"
     py="$envdir/venv/bin/python"
-    uv pip install --python "$py" -r "$pins"
+    uv pip install --python "$py" --index-strategy unsafe-best-match -r "$pins"
     uv pip check --python "$py"
     uv pip freeze --python "$py" > "$out/freeze.txt"
     "$py" -c 'import torch, torchvision, transformers, omegaconf; print(torch.__version__, torch.version.cuda)'

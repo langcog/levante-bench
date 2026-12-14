@@ -1,0 +1,155 @@
+"""Offline transport and Slurm contract tests. No SSH or real allocations."""
+
+import contextlib
+import io
+import os
+import shlex
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import launch
+
+
+class TestClient(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.scratch = Path(tmp.name)
+        self.commands = []
+        self.real_run = launch.run
+        self.addCleanup(os.chdir, Path.cwd())
+
+    def call(self, *args):
+        output = io.StringIO()
+        with (
+            patch.object(sys, "argv", ["launch", *args]),
+            patch.object(launch, "run", self.transport),
+            contextlib.redirect_stdout(output),
+            contextlib.redirect_stderr(output),
+        ):
+            launch.main()
+        return output.getvalue()
+
+    def transport(self, *cmd, **kw):
+        if cmd[0] == "ssh":
+            args = shlex.split(cmd[-1])[4:]
+            script = kw["input"]
+            if "exec sbatch" in script:
+                self.commands.append(args)
+                return
+            return self.real_run(
+                "bash",
+                "-s",
+                "--",
+                *args,
+                **kw,
+                env=dict(os.environ, SCRATCH=str(self.scratch), HOME=str(self.scratch)),
+            )
+        if cmd[0] == "rsync":
+            cmd = [arg.removeprefix("sherlock:") for arg in cmd]
+        return self.real_run(*cmd, **kw)
+
+    def test_preview_and_validation(self):
+        for profile in launch.PROFILES:
+            self.assertIn("Preview only", self.call("probe", "--profile", profile))
+        self.assertFalse(list(self.scratch.iterdir()))
+        for args in [
+            ("smoke",),
+            ("logs", "-1"),
+            ("eval", "--env", "9", "--version", "../"),
+            ("probe", "--reuse", "../"),
+            ("setup", "--version", "x"),
+        ]:
+            with self.assertRaises(SystemExit):
+                self.call(*args)
+
+    def test_probe_round_trip(self):
+        self.call("probe", "--submit")
+        path, *args = self.commands[0]
+        self.assertIn("--constraint=GPU_SKU:H100_SXM5|GPU_SKU:H200_SXM5", args)
+        self.assertIn("owners", args)
+        self.assertFalse((Path(path) / "data").exists())
+        env = dict(
+            os.environ,
+            SCRATCH=str(self.scratch),
+            SLURM_JOB_ID="123",
+            SLURM_SUBMIT_DIR=path,
+        )
+        script = "function nvidia-smi() { echo fake; }; source scripts/sherlock/job.sbatch probe 0 - -"
+        subprocess.run(["bash", "-c", script], cwd=path, env=env, check=True)
+        self.assertTrue(
+            (self.scratch / "levante-bench/results/123/nvidia-smi.txt").exists()
+        )
+        (Path(path) / "pyproject.toml").write_text("changed")
+        result = subprocess.run(
+            ["bash", "-c", script], cwd=path, env=env, capture_output=True, check=False
+        )
+        self.assertNotEqual(result.returncode, 0)
+        with patch.object(Path, "home", return_value=self.scratch):
+            log = self.scratch / "levante-logs/123.log"
+            log.write_text("test")
+            with patch.object(launch, "ROOT", self.scratch):
+                self.call("fetch", "123")
+            self.assertEqual(
+                (self.scratch / "levante-sherlock-results/123/123.log").read_text(),
+                "test",
+            )
+
+    def test_asset_scope_and_reuse(self):
+        base = self.scratch / "data/assets"
+        images = base / "v1/visual/vocab"
+        images.mkdir(parents=True)
+        (images / "test.png").write_bytes(b"fake")
+        (base / "manifest.csv").write_text("task")
+        (images / "exclude.csv").write_text("excluded")
+        (base / "v1/not_visual.png").touch()
+        with patch.object(launch, "ROOT", self.scratch):
+            folder, files = launch.assets("v1")
+            self.assertEqual(set(files), {"manifest.csv", "v1/visual/vocab/test.png"})
+            (images / "link.png").symlink_to(base / "manifest.csv")
+            with self.assertRaises(SystemExit):
+                launch.assets("v1")
+        with patch.object(launch, "assets", return_value=(folder, files)):
+            self.call("pilot", "--env", "33", "--version", "v1", "--submit")
+            first = Path(self.commands[0][0])
+            self.call(
+                "eval",
+                "--env",
+                "33",
+                "--version",
+                "v1",
+                "--submit",
+                "--experiment",
+                "qwen35_4b.yaml",
+                "--reuse",
+                first.name,
+            )
+            second = Path(self.commands[1][0])
+            self.assertNotEqual(first, second)
+            for path in [first, second]:
+                subprocess.run(
+                    ["sha256sum", "--quiet", "-c", "inputs.sha256"],
+                    cwd=path,
+                    check=True,
+                )
+            self.assertTrue(
+                (first / "data/assets/manifest.csv").samefile(
+                    second / "data/assets/manifest.csv"
+                )
+            )
+
+    def test_failed_transfer_never_submits(self):
+        with (
+            patch.object(launch, "upload", side_effect=OSError("transfer")),
+            self.assertRaises(OSError),
+        ):
+            self.call("setup", "--submit")
+        self.assertFalse(self.commands)
+
+
+if __name__ == "__main__":
+    unittest.main()

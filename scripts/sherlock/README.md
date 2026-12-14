@@ -1,0 +1,157 @@
+# Local Cursor to Stanford Sherlock
+
+Keep the authoritative checkout on the workstation. Run these commands from the
+repo root in Bash (WSL or Linux), not PowerShell or the OnDemand shell.
+The client needs Python 3.10+, Git, OpenSSH and rsync, not a local GPU or Torch.
+No GitHub checkout or Git credentials are needed on Sherlock.
+
+## First connection
+
+Use one WSL distro and Linux user for Cursor and the SSH master. Set up a
+single alias in your **local** `~/.ssh/config` before catch-all defaults.
+Merge with any existing entry. Replace the placeholder locally, never in Git.
+
+    Host sherlock
+        HostName login.sherlock.stanford.edu
+        User YOUR_SUNET_ID
+        ControlMaster auto
+        ControlPath ~/.ssh/%C
+        ControlPersist 8h
+
+Sherlock does not accept SSH public keys. A normal password and Duo login
+is sufficient. For optional Kerberos, follow [Stanford's GSSAPI instructions](https://www.sherlock.stanford.edu/docs/advanced-topics/connection/),
+including both GSSAPI options in this host block. Do not overwrite an existing
+system Kerberos config. Run `kinit YOUR_SUNET_ID@stanford.edu` locally if configured.
+Keep ~/.ssh private. Verify the host key on first connection.
+
+    ssh -O check sherlock
+    ssh -MNf sherlock
+    ssh -O check sherlock
+    python3 scripts/sherlock/launch.py inspect
+
+Only start the master if the first check fails. Authenticate interactively
+yourself. The launcher uses BatchMode and will not prompt. OnDemand login
+does not authenticate WSL. Close the master with `ssh -O exit sherlock` when done.
+If using OnDemand for manual diagnosis paste **one physical line** per command.
+
+## First run: stop and check each job
+
+Each compute action without `--submit` prints the file list and Slurm command
+without SSH, upload, or allocation. Review before submitting. Examples use
+illustrative IDs: replace 101 with the probe ID, 102 with the successful setup
+ID, and so on. Do not paste all steps together.
+
+    python3 scripts/sherlock/launch.py probe
+    python3 scripts/sherlock/launch.py probe --submit
+    python3 scripts/sherlock/launch.py status 101
+    python3 scripts/sherlock/launch.py logs 101
+    python3 scripts/sherlock/launch.py fetch 101
+
+The probe runs nvidia-smi without Python. Check the actual driver and device.
+For a standalone OnDemand check without the client:
+
+    sbatch --parsable -p owners --gpus=1 -C 'GPU_SKU:H100_SXM5|GPU_SKU:H200_SXM5' -c 4 --mem=32G -t 5 --wrap='hostname; nvidia-smi'
+
+Read `slurm-JOBID.out` in that submission directory. **Do not use interactive
+srun on owners**: Sherlock rejected it in the December 14, 2026 session.
+
+    python3 scripts/sherlock/launch.py setup --submit
+    python3 scripts/sherlock/launch.py status 102
+    python3 scripts/sherlock/launch.py logs 102
+    python3 scripts/sherlock/launch.py smoke --env 102 --submit
+
+Setup is a CPU batch job, not a login-node install. It creates an isolated
+environment by job ID, checks dependencies and records a freeze. Smoke imports
+the benchmark and runs a CUDA matrix multiply. Confirm `COMPLETED`, `0:0` and
+expected output for each job. A missing squeue row alone is not success.
+Use `fetch` on the setup and smoke jobs too.
+
+## Approved visual inputs and experiments
+
+Replace VERSION with a real folder under data/assets. Preview first. Upload
+only a reviewed item manifest and approved task images, **not** participant
+records, responses, demographics, raw trials, secrets or external API keys.
+The pilot uses the first five vocabulary items with Qwen3.5-0.8B, BF16 and SDPA.
+Model downloads may require network access; the adapter uses trust_remote_code.
+
+    python3 scripts/sherlock/launch.py pilot --env 102 --version VERSION --profile 48gb
+    python3 scripts/sherlock/launch.py pilot --env 102 --version VERSION --profile 48gb --submit
+    python3 scripts/sherlock/launch.py fetch 104
+
+After reviewing pilot.jsonl, a single-model vocabulary example is:
+
+    python3 scripts/sherlock/launch.py eval --env 102 --version VERSION --profile 48gb --experiment sherlock_vocab.yaml
+
+Append `--submit` only after reviewing scope. Add `--reuse run.XXXXXXXXXX`
+with a prior printed snapshot basename to hard-link identical assets via
+rsync checksums and transfer changes. Never edit remote snapshots in place.
+The client sends tracked working-tree contents, including uncommitted edits
+to tracked files, not untracked additions. Scope: src, configs, Sherlock
+runtime files, pyproject and uv.lock; data only for pilot/eval:
+`data/assets/manifest.csv` and PNG/JPEG/WebP under VERSION/visual. The filenames
+are not a privacy review. Inspect the contents before authorizing transfer.
+No remote delete, push, pull, or shared group directory writes.
+
+The eval path calls `evaluation.runner.run_eval` directly to preserve model
+size overrides, not the CLI's special vocab dispatch. Use runner YAML with
+explicit local models and tasks, `task_overrides` for language, and a unique
+model name per entry. Version, CUDA device, data and output roots are set by
+the job. No hosted inference, response comparisons, audio or synthetic task
+bundles are provisioned. Multiple deterministic runs collapse to one in the
+runner. Verify counts and labels in addition to summary files.
+
+## Scheduling and recovery
+
+The December 14, 2026 inventory was a node count, not a queue estimate.
+Refresh with `sh_part` and `sinfo -N -h -p owners,gpu,hns -o "%P %N %G %T %f"`.
+The lab's dedicated partition was CPU-only. Do not carry over Marlowe's
+preempt partition, project/account, stockcuda or Conda paths.
+
+| Profile | Partition | Constraint at inventory time |
+|---|---|---|
+| hopper (default) | owners | H100 or H200, 51 nodes |
+| h200 | owners | H200 141 GB, 20 nodes |
+| 80gb | owners | 80 or 141 GB, 74 nodes |
+| 48gb | owners | 48, 80 or 141 GB, 122 nodes |
+| public | gpu | 48 or 80 GB |
+| hns | hns | 48 or 80 GB if authorized |
+| dev | dev | MIG, for diagnostics only |
+
+These are explicit OR lists, not numerical comparisons. Host RAM is separate
+from VRAM. Owners jobs can be preempted. Fetch partial results, inspect the
+state and plan a fresh submission; this wrapper does not implement resume.
+If a connection drops during submission check `ssh sherlock 'squeue -u "$USER"'`
+and accounting before retrying. For a pending job check Reason, not idle totals.
+
+Logs: `$HOME/levante-logs/JOBID.log`. Personal scratch:
+`$SCRATCH/levante-bench/{runs,envs,huggingface,uv-cache,results}`. The observed
+home quota was 15 GB, scratch 100 TB with a 90-day last-modification purge.
+Fetch to `~/levante-sherlock-results/JOBID/` promptly. Preserve the exact
+checkout separately: inputs.sha256 identifies content but cannot restore
+uncommitted edits. Fetch includes log, submission, checksums and available
+outputs, not model weights. Record model revision separately for publication.
+
+## Dependencies and validation
+
+Use [Sherlock Python modules](https://www.sherlock.stanford.edu/docs/software/using/python/)
+python/3.12.1, uv and gcc/12.4.0. Do not mix the system PyTorch module into
+this venv. The repository lock at 612e6d3 omits direct dependencies including
+pyarrow and json-repair. The separate Linux pins use pyproject's vlm extra
+with the three core versions from uv.lock, not the older requirements.txt.
+Regenerate only on a reviewed dependency change, then create a new setup ID:
+
+    uv pip compile --python-version 3.12 --python-platform x86_64-manylinux_2_28 --extra vlm pyproject.toml -c <(printf '%s\n' torch==2.11.0 torchvision==0.26.0 transformers==5.3.0) --no-header --no-annotate --no-emit-index-url -o scripts/sherlock/requirements-py312.txt
+
+This resolves a CUDA 13 runtime. If the driver or compute-node network is
+incompatible, stop and diagnose; do not blindly load a CUDA toolkit, change
+the global lock or downgrade the experiment. Check the setup log for module,
+wheel or network issues. Environment readiness hashes must match the snapshot.
+
+    bash -n scripts/sherlock/job.sbatch
+    python3 scripts/sherlock/test_launch.py
+
+Tests use Python 3.11+, local rsync and simulated SSH/Slurm. They do not prove
+GPU availability, driver compatibility or successful inference.
+See [job scheduling](https://www.sherlock.stanford.edu/docs/user-guide/running-jobs/),
+[GPU features](https://www.sherlock.stanford.edu/docs/user-guide/gpu/) and
+[Slurm constraints](https://slurm.schedmd.com/sbatch.html).

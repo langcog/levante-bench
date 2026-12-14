@@ -1,0 +1,9 @@
+# Full vocabulary task, not the five-item pilot. Version comes from --version.
+models:
+  - name: qwen35
+    size: 0.8B
+    attn_implementation: sdpa
+tasks: [vocab]
+batch_size: 1
+num_runs: 1
+true_random_option_order: false

@@ -1,0 +1,10 @@
+---
+description: Local Cursor and WSL to Stanford Sherlock for LEVANTE GPU jobs, sync, Slurm and results
+alwaysApply: true
+---
+
+For **Sherlock only**, read `.cursor/skills/sherlock/SKILL.md` and
+`scripts/sherlock/README.md` before acting. Use the local client, not
+Marlowe paths, Conda, account flags or a login-node evaluation. Sherlock
+`owners` is batch-only. Never infer a successful run from a job ID.
+Do not transfer private data or start an experiment on a documentation request.

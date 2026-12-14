@@ -41,11 +41,17 @@ def main(action, output, version, experiment):
         from levante_bench.models.qwen35 import Qwen35Model
         from levante_bench.tasks.vocab import VocabDataset
 
+        if experiment not in {"27B", "0.8B"}:
+            raise ValueError("Explicit Qwen3.5 pilot size required")
+        model_id = f"Qwen/Qwen3.5-{experiment}"
+        info.update(model_id=model_id, dtype="bfloat16", attention="sdpa")
+        (out / "runtime.json").write_text(json.dumps(info, indent=2))
+        print("Pilot:", model_id)
         task = get_task_def("vocab", version, data_root=root)
         dataset = VocabDataset(task_def=task, version=version, data_root=root)
         trials = [dataset[i] for i in range(5)]
         model = Qwen35Model(
-            model_name="Qwen/Qwen3.5-0.8B",
+            model_name=model_id,
             device="cuda",
             dtype="bfloat16",
             attn_implementation="sdpa",

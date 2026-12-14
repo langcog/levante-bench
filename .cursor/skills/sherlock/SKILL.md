@@ -9,6 +9,15 @@ Read [the runbook](../../../scripts/sherlock/README.md). Execute locally from
 the checkout in the same WSL distro and user as the authenticated SSH connection.
 Do not move the editor, credentials or the entire repository onto the cluster.
 
+Default split: the local RTX 3090 handles Qwen workloads fitting 24 GB;
+Sherlock is primarily for larger models without reducing precision. Check local
+processes, pending scripts and completed outputs against model, size, task,
+version, language, precision and run seed. If the workstation is unavailable,
+report its status as unknown. Never stop or duplicate an existing run, or
+switch branches in an active run's working tree. Use a separate worktree.
+Prefer a five-item Qwen3.5-27B BF16 pilot on 80gb or hopper, not a small-model
+sweep. Only use 0.8B for explicitly requested diagnostics or parity checks.
+
 1. Establish scope: diagnostic, environment, pilot, or named evaluation. Inspect
    `git status --short`, the model YAML, task assets and the requested run count.
    Do not change branches, stage unrelated work, or push data. New files must

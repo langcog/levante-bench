@@ -114,7 +114,18 @@ class TestClient(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 launch.assets("v1")
         with patch.object(launch, "assets", return_value=(folder, files)):
-            self.call("pilot", "--env", "33", "--version", "v1", "--submit")
+            self.call(
+                "pilot",
+                "--pilot-size",
+                "27B",
+                "--env",
+                "33",
+                "--version",
+                "v1",
+                "--submit",
+            )
+            self.assertIn("--mem=96G", self.commands[0])
+            self.assertEqual(self.commands[0][-1], "27B")
             first = Path(self.commands[0][0])
             self.call(
                 "eval",
@@ -141,6 +152,22 @@ class TestClient(unittest.TestCase):
                     second / "data/assets/manifest.csv"
                 )
             )
+
+    def test_large_model_guard(self):
+        common = ("--env", "33", "--version", "v1")
+        with self.assertRaises(SystemExit):
+            self.call("pilot", *common)
+        for args in [
+            ("pilot", "--pilot-size", "27B"),
+            ("eval", "--experiment", "sherlock_qwen35_27b.yaml"),
+        ]:
+            for profile in ["48gb", "dev", "public", "hns"]:
+                with self.assertRaises(SystemExit):
+                    self.call(*args, *common, "--profile", profile)
+            with patch.object(launch, "assets", return_value=(self.scratch, {})):
+                preview = self.call(*args, *common, "--profile", "80gb")
+                self.assertIn("GPU_MEM:80GB|GPU_MEM:141GB", preview)
+                self.assertIn("--mem=96G", preview)
 
     def test_failed_transfer_never_submits(self):
         with (

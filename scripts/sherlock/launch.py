@@ -144,6 +144,7 @@ def main():
     )
     parser.add_argument("job", nargs="?", type=int)
     parser.add_argument("--profile", choices=PROFILES, default="hopper")
+    parser.add_argument("--pilot-size", choices=["27B", "0.8B"])
     parser.add_argument("--env", type=int, help="successful setup job ID")
     parser.add_argument("--version", help="reviewed asset version")
     parser.add_argument(
@@ -199,6 +200,14 @@ def main():
         return
     if a.job is not None:
         parser.error("unexpected job ID")
+    if (a.action == "pilot") != bool(a.pilot_size):
+        parser.error("pilot requires --pilot-size 27B or 0.8B; omit for other actions")
+    large = a.pilot_size == "27B" or a.experiment in (
+        "sherlock_qwen35_27b.yaml",
+        "qwen3vl_30b_local_multirun.yaml",
+    )
+    if large and a.profile not in ("80gb", "hopper", "h200"):
+        parser.error("large BF16 runs require --profile 80gb, hopper or h200")
     if a.reuse and not re.fullmatch(r"run\.[a-zA-Z0-9]{10}", a.reuse):
         parser.error("invalid snapshot name")
     if a.action not in ("pilot", "eval") and (a.version or a.reuse):
@@ -220,17 +229,20 @@ def main():
             parser.error("specify a tracked --experiment FILE.yaml")
     partition, constraint = PROFILES[a.profile]
     minutes = {"probe": 5, "setup": 60, "smoke": 10, "pilot": 30, "eval": 120}[a.action]
+    if large and a.action == "pilot":
+        minutes = 60
     opts = ["sbatch", "--parsable", "--job-name=lb-" + a.action, f"--time={minutes}"]
     if a.action == "setup":
         opts += ["-p", "normal", "-c", "4", "--mem=16G"]
     else:
+        ram = 96 if large else (16 if partition == "dev" else 32)
         opts += [
             "-p",
             partition,
             "--gpus=1",
             "-c",
             "4",
-            "--mem=16G" if partition == "dev" else "--mem=32G",
+            f"--mem={ram}G",
         ]
         if constraint:
             opts += ["--constraint=" + constraint]
@@ -239,7 +251,7 @@ def main():
         a.action,
         str(a.env or 0),
         a.version or "-",
-        a.experiment or "-",
+        a.experiment or a.pilot_size or "-",
     ]
     commit = run("git", "rev-parse", "HEAD", capture=True).strip()
     print(commit, len(files), "source files;", len(data), "asset files", flush=True)

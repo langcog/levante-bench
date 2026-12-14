@@ -8,3 +8,5 @@ For **Sherlock only**, read `.cursor/skills/sherlock/SKILL.md` and
 Marlowe paths, Conda, account flags or a login-node evaluation. Sherlock
 `owners` is batch-only. Never infer a successful run from a job ID.
 Do not transfer private data or start an experiment on a documentation request.
+Prefer local execution for workloads fitting 24 GB. Reserve Sherlock for
+larger models at the requested precision. Check existing runs before scheduling.

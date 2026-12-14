@@ -269,7 +269,8 @@ class SmolVLM2Model(VLMModel):
                 return_dict=True,
                 processor_kwargs=processor_kwargs,
             )
-            input_ids = out.get("input_ids") if isinstance(out, dict) else None
+            # BatchFeature is a UserDict, not a dict, so check for `.get` instead.
+            input_ids = out.get("input_ids") if hasattr(out, "get") else None
             if hasattr(input_ids, "shape"):
                 return out
         except TypeError:

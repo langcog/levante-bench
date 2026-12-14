@@ -11,3 +11,5 @@ hf_names:
 # Prefer FlashAttention 2 when available; loader auto-falls back to SDPA.
 attn_implementation: flash_attention_2
 use_json_format: false
+# Cap generation: 256M/500M/2.2B often ramble to the 1024 default, which stalls each batch.
+max_new_tokens: 64

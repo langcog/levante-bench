@@ -101,6 +101,11 @@ randomizes option order on its own seed.
 
     python3 scripts/sherlock/launch.py eval --env 102 --version VERSION --profile 80gb --experiment sherlock_qwen35_27b_de_egma-math.yaml --reuse run.XXXXXXXXXX
 
+Gemma 4 31B uses the same one-task limits in German and Spanish. Attention is
+SDPA because this environment has no FlashAttention wheel. Precision stays BF16.
+
+    python3 scripts/sherlock/launch.py eval --env 102 --version VERSION --profile 80gb --experiment sherlock_gemma4_31b_de_egma-math.yaml --reuse run.XXXXXXXXXX
+
 The same large-memory checks cover qwen3vl_30b_local_multirun.yaml, a
 separate six-task, ten-run workload, not a pilot. Review time limits before
 requesting it. Custom YAML names do not infer resource requirements.

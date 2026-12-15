@@ -204,6 +204,8 @@ class TestClient(unittest.TestCase):
                 "sherlock_qwen35_27b_es_theory-of-mind.yaml": "--time=60",
                 "sherlock_qwen35_27b_de_egma-math.yaml": "--time=240",
                 "sherlock_qwen35_27b_de_trog.yaml": "--time=120",
+                "sherlock_gemma4_31b_es_theory-of-mind.yaml": "--time=60",
+                "sherlock_gemma4_31b_de_vocab.yaml": "--time=240",
             }
             for name, limit in expected.items():
                 with self.assertRaises(SystemExit):

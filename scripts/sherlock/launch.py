@@ -39,9 +39,15 @@ _TASK_LIMITS = {
     "mental-rotation": 120,
     "trog": 120,
     "egma-math": 240,
+    "vocab": 240,
 }
+_MODEL_PREFIXES = (
+    "sherlock_qwen35_27b",
+    "sherlock_gemma4_31b",
+)
 TASK_MINUTES = {
-    f"sherlock_qwen35_27b_{lang}_{task}.yaml": minutes
+    f"{prefix}_{lang}_{task}.yaml": minutes
+    for prefix in _MODEL_PREFIXES
     for lang in ("de", "es")
     for task, minutes in _TASK_LIMITS.items()
 }

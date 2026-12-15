@@ -1,0 +1,21 @@
+# One Spanish run of the paper tasks other than vocabulary.
+# Prompt language es uses the es-CO templates. Each job draws its own option-order seed.
+models:
+  - name: qwen35
+    size: 27B
+    dtype: bfloat16
+    attn_implementation: sdpa
+    max_new_tokens: 1024
+    thinking_budget: 512
+tasks:
+  - egma-math
+  - matrix-reasoning
+  - mental-rotation
+  - theory-of-mind
+  - trog
+task_overrides:
+  __all__:
+    prompt_language: es
+batch_size: 1
+num_runs: 1
+true_random_option_order: true

@@ -44,9 +44,18 @@ def main(action, output, version, experiment):
         if experiment not in {"27B", "0.8B"}:
             raise ValueError("Explicit Qwen3.5 pilot size required")
         model_id = f"Qwen/Qwen3.5-{experiment}"
-        info.update(model_id=model_id, dtype="bfloat16", attention="sdpa")
+        # Paper baseline: _defaults.yaml thinking budget and the 1024-token sbatch cap.
+        max_new_tokens = 1024
+        thinking_budget = 512
+        info.update(
+            model_id=model_id,
+            dtype="bfloat16",
+            attention="sdpa",
+            max_new_tokens=max_new_tokens,
+            thinking_budget=thinking_budget,
+        )
         (out / "runtime.json").write_text(json.dumps(info, indent=2))
-        print("Pilot:", model_id)
+        print("Pilot:", model_id, max_new_tokens, thinking_budget)
         task = get_task_def("vocab", version, data_root=root)
         dataset = VocabDataset(task_def=task, version=version, data_root=root)
         trials = [dataset[i] for i in range(5)]
@@ -56,11 +65,12 @@ def main(action, output, version, experiment):
             dtype="bfloat16",
             attn_implementation="sdpa",
         )
+        model.thinking_budget = thinking_budget
         model.load()
         parsed = 0
         with (out / "pilot.jsonl").open("w") as f:
             for trial in trials:
-                trial["max_new_tokens"] = 64
+                trial["max_new_tokens"] = max_new_tokens
                 result = model.evaluate_trial(trial)
                 print(json.dumps(result, default=str), file=f, flush=True)
                 parsed += result.get("predicted_label") in trial["option_labels"]

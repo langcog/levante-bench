@@ -1,10 +1,12 @@
-# Full vocabulary evaluation. Review the five-item pilot before submitting.
+# One full English vocabulary run. Ten replicates are ten chained jobs.
 models:
   - name: qwen35
     size: 27B
     dtype: bfloat16
     attn_implementation: sdpa
+    max_new_tokens: 1024
+    thinking_budget: 512
 tasks: [vocab]
 batch_size: 1
 num_runs: 1
-true_random_option_order: false
+true_random_option_order: true

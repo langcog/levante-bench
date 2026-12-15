@@ -74,7 +74,8 @@ records, responses, demographics, raw trials, secrets or external API keys.
 Keep runs that fit 24 GB on the local RTX 3090 by default. Check active and
 completed runs first; use a separate checkout if a local queue is in progress.
 The recommended pilot uses five vocabulary items with Qwen3.5-27B, BF16 and
-SDPA. Weights alone need roughly 54 GB at two bytes per parameter. Use
+SDPA. Generation uses the paper baseline: 1024 new tokens and a 512-token
+thinking budget. Weights alone need roughly 54 GB at two bytes per parameter. Use
 80gb, hopper or h200. The 96G host RAM request is separate from GPU memory.
 Use --pilot-size 0.8B only for a deliberate diagnostic, not a default sweep.
 Model downloads may require network access; the adapter uses trust_remote_code.
@@ -83,9 +84,22 @@ Model downloads may require network access; the adapter uses trust_remote_code.
     python3 scripts/sherlock/launch.py pilot --pilot-size 27B --env 102 --version VERSION --profile 80gb --submit
     python3 scripts/sherlock/launch.py fetch 104
 
-After reviewing pilot.jsonl, a single-model vocabulary example is:
+German and Spanish vocabulary each use ten separate jobs, one true-random run
+each. Prompt language `es` selects the es-CO item-bank column and template.
+Each job uses the paper budget, 1024 new tokens and a 512-token thinking
+budget, and asks for 4 hours. The asset upload includes
+`translations/item-bank-translations.csv`. Chain the next job with `--after`,
+and pass `--reuse` of the first snapshot.
 
-    python3 scripts/sherlock/launch.py eval --env 102 --version VERSION --profile 80gb --experiment sherlock_qwen35_27b.yaml
+    python3 scripts/sherlock/launch.py eval --env 102 --version VERSION --profile 80gb --experiment sherlock_qwen35_27b_de.yaml
+    python3 scripts/sherlock/launch.py eval --env 102 --version VERSION --profile 80gb --experiment sherlock_qwen35_27b_es.yaml --reuse run.XXXXXXXXXX --after JOBID --submit
+
+The other paper tasks are one task per job: ten German and ten Spanish runs
+each of egma-math (4 hours), matrix-reasoning, mental-rotation, and trog
+(2 hours), and theory-of-mind (1 hour). Vocabulary is not repeated. Each job
+randomizes option order on its own seed.
+
+    python3 scripts/sherlock/launch.py eval --env 102 --version VERSION --profile 80gb --experiment sherlock_qwen35_27b_de_egma-math.yaml --reuse run.XXXXXXXXXX
 
 The same large-memory checks cover qwen3vl_30b_local_multirun.yaml, a
 separate six-task, ten-run workload, not a pilot. Review time limits before

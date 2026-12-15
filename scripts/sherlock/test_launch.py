@@ -107,9 +107,19 @@ class TestClient(unittest.TestCase):
         (base / "manifest.csv").write_text("task")
         (images / "exclude.csv").write_text("excluded")
         (base / "v1/not_visual.png").touch()
+        translations = base / "v1/translations"
+        translations.mkdir()
+        (translations / "item-bank-translations.csv").write_text("item_id\n")
         with patch.object(launch, "ROOT", self.scratch):
             folder, files = launch.assets("v1")
-            self.assertEqual(set(files), {"manifest.csv", "v1/visual/vocab/test.png"})
+            self.assertEqual(
+                set(files),
+                {
+                    "manifest.csv",
+                    "v1/visual/vocab/test.png",
+                    "v1/translations/item-bank-translations.csv",
+                },
+            )
             (images / "link.png").symlink_to(base / "manifest.csv")
             with self.assertRaises(SystemExit):
                 launch.assets("v1")
@@ -168,6 +178,42 @@ class TestClient(unittest.TestCase):
                 preview = self.call(*args, *common, "--profile", "80gb")
                 self.assertIn("GPU_MEM:80GB|GPU_MEM:141GB", preview)
                 self.assertIn("--mem=96G", preview)
+                if args[0] == "eval":
+                    self.assertIn("--time=240", preview)
+                    chained = self.call(
+                        *args, *common, "--profile", "80gb", "--after", "99"
+                    )
+                    self.assertIn("--dependency=afterok:99", chained)
+                else:
+                    self.assertIn("--time=60", preview)
+        with patch.object(launch, "assets", return_value=(self.scratch, {})):
+            for name in ("sherlock_qwen35_27b_de.yaml", "sherlock_qwen35_27b_es.yaml"):
+                preview = self.call(
+                    "eval",
+                    "--experiment",
+                    name,
+                    *common,
+                    "--profile",
+                    "80gb",
+                )
+                self.assertIn("--time=240", preview)
+                self.assertIn("--mem=96G", preview)
+                self.assertIn("GPU_MEM:80GB|GPU_MEM:141GB", preview)
+        with patch.object(launch, "assets", return_value=(self.scratch, {})):
+            expected = {
+                "sherlock_qwen35_27b_es_theory-of-mind.yaml": "--time=60",
+                "sherlock_qwen35_27b_de_egma-math.yaml": "--time=240",
+                "sherlock_qwen35_27b_de_trog.yaml": "--time=120",
+            }
+            for name, limit in expected.items():
+                with self.assertRaises(SystemExit):
+                    self.call("eval", "--experiment", name, *common, "--profile", "48gb")
+                preview = self.call(
+                    "eval", "--experiment", name, *common, "--profile", "80gb"
+                )
+                self.assertIn(limit, preview)
+                self.assertIn("--mem=96G", preview)
+                self.assertIn("GPU_MEM:80GB|GPU_MEM:141GB", preview)
 
     def test_failed_transfer_never_submits(self):
         with (

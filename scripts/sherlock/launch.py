@@ -21,6 +21,31 @@ PROFILES = {
     "public": ("gpu", "GPU_MEM:48GB|GPU_MEM:80GB"),
     "hns": ("hns", "GPU_MEM:48GB|GPU_MEM:80GB"),
 }
+LARGE_EXPERIMENTS = {
+    "sherlock_qwen35_27b.yaml",
+    "sherlock_qwen35_27b_de.yaml",
+    "sherlock_qwen35_27b_es.yaml",
+    "qwen3vl_30b_local_multirun.yaml",
+}
+VOCAB_27B = {
+    "sherlock_qwen35_27b.yaml",
+    "sherlock_qwen35_27b_de.yaml",
+    "sherlock_qwen35_27b_es.yaml",
+}
+# One paper task per job so a short request can backfill and a bump loses one task.
+_TASK_LIMITS = {
+    "theory-of-mind": 60,
+    "matrix-reasoning": 120,
+    "mental-rotation": 120,
+    "trog": 120,
+    "egma-math": 240,
+}
+TASK_MINUTES = {
+    f"sherlock_qwen35_27b_{lang}_{task}.yaml": minutes
+    for lang in ("de", "es")
+    for task, minutes in _TASK_LIMITS.items()
+}
+LARGE_EXPERIMENTS.update(TASK_MINUTES)
 
 
 def run(*cmd, capture=False, **kwargs):
@@ -98,6 +123,9 @@ def assets(version):
     if folder.resolve() != folder or not folder.is_dir():
         raise SystemExit("Need a real data/assets/VERSION/visual directory")
     names = ["manifest.csv"]
+    translations = base / version / "translations" / "item-bank-translations.csv"
+    if translations.is_file() and not translations.is_symlink():
+        names.append(str(translations.relative_to(base)))
     for p in folder.rglob("*"):
         if p.is_symlink():
             raise SystemExit(f"Symlink in assets: {p}")
@@ -156,6 +184,9 @@ def main():
     parser.add_argument(
         "--submit", action="store_true", help="transfer and submit, not preview"
     )
+    parser.add_argument(
+        "--after", type=int, help="eval starts after this job exits 0"
+    )
     a = parser.parse_args()
     if a.action == "inspect":
         return remote(
@@ -202,10 +233,7 @@ def main():
         parser.error("unexpected job ID")
     if (a.action == "pilot") != bool(a.pilot_size):
         parser.error("pilot requires --pilot-size 27B or 0.8B; omit for other actions")
-    large = a.pilot_size == "27B" or a.experiment in (
-        "sherlock_qwen35_27b.yaml",
-        "qwen3vl_30b_local_multirun.yaml",
-    )
+    large = a.pilot_size == "27B" or a.experiment in LARGE_EXPERIMENTS
     if large and a.profile not in ("80gb", "hopper", "h200"):
         parser.error("large BF16 runs require --profile 80gb, hopper or h200")
     if a.reuse and not re.fullmatch(r"run\.[a-zA-Z0-9]{10}", a.reuse):
@@ -214,6 +242,8 @@ def main():
         parser.error("asset options only apply to pilot/eval")
     if a.action != "eval" and a.experiment:
         parser.error("--experiment only applies to eval")
+    if a.after is not None and (a.action != "eval" or a.after < 1):
+        parser.error("--after applies to eval and requires a job ID")
     if a.action in ("smoke", "pilot", "eval") and (not a.env or a.env < 1):
         parser.error("--env SETUP_JOB_ID required")
     files = source_files()
@@ -231,7 +261,13 @@ def main():
     minutes = {"probe": 5, "setup": 60, "smoke": 10, "pilot": 30, "eval": 120}[a.action]
     if large and a.action == "pilot":
         minutes = 60
+    if a.action == "eval" and a.experiment in VOCAB_27B:
+        minutes = 240
+    if a.action == "eval" and a.experiment in TASK_MINUTES:
+        minutes = TASK_MINUTES[a.experiment]
     opts = ["sbatch", "--parsable", "--job-name=lb-" + a.action, f"--time={minutes}"]
+    if a.after:
+        opts.append(f"--dependency=afterok:{a.after}")
     if a.action == "setup":
         opts += ["-p", "normal", "-c", "4", "--mem=16G"]
     else:

@@ -206,6 +206,7 @@ class TestClient(unittest.TestCase):
                 "sherlock_qwen35_27b_de_trog.yaml": "--time=120",
                 "sherlock_gemma4_31b_es_theory-of-mind.yaml": "--time=60",
                 "sherlock_gemma4_31b_de_vocab.yaml": "--time=240",
+                "sherlock_gemma4_26b_de_vocab.yaml": "--time=240",
             }
             for name, limit in expected.items():
                 with self.assertRaises(SystemExit):
@@ -216,6 +217,24 @@ class TestClient(unittest.TestCase):
                 self.assertIn(limit, preview)
                 self.assertIn("--mem=96G", preview)
                 self.assertIn("GPU_MEM:80GB|GPU_MEM:141GB", preview)
+            name = "sherlock_internvl35_38b_de_theory-of-mind.yaml"
+            with self.assertRaises(SystemExit):
+                self.call("eval", "--experiment", name, *common, "--profile", "48gb")
+            preview = self.call(
+                "eval", "--experiment", name, *common, "--profile", "80gb"
+            )
+            self.assertIn("--time=60", preview)
+            self.assertIn("--mem=160G", preview)
+            self.assertIn("GPU_MEM:80GB|GPU_MEM:141GB", preview)
+            name = "sherlock_gemma4_26b.yaml"
+            with self.assertRaises(SystemExit):
+                self.call("eval", "--experiment", name, *common, "--profile", "48gb")
+            preview = self.call(
+                "eval", "--experiment", name, *common, "--profile", "80gb"
+            )
+            self.assertIn("--time=360", preview)
+            self.assertIn("--mem=96G", preview)
+            self.assertIn("GPU_MEM:80GB|GPU_MEM:141GB", preview)
 
     def test_failed_transfer_never_submits(self):
         with (

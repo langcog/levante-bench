@@ -44,6 +44,8 @@ _TASK_LIMITS = {
 _MODEL_PREFIXES = (
     "sherlock_qwen35_27b",
     "sherlock_gemma4_31b",
+    "sherlock_gemma4_26b",
+    "sherlock_internvl35_38b",
 )
 TASK_MINUTES = {
     f"{prefix}_{lang}_{task}.yaml": minutes
@@ -52,6 +54,7 @@ TASK_MINUTES = {
     for task, minutes in _TASK_LIMITS.items()
 }
 LARGE_EXPERIMENTS.update(TASK_MINUTES)
+LARGE_EXPERIMENTS.add("sherlock_gemma4_26b.yaml")
 
 
 def run(*cmd, capture=False, **kwargs):
@@ -271,6 +274,8 @@ def main():
         minutes = 240
     if a.action == "eval" and a.experiment in TASK_MINUTES:
         minutes = TASK_MINUTES[a.experiment]
+    if a.action == "eval" and a.experiment == "sherlock_gemma4_26b.yaml":
+        minutes = 360
     opts = ["sbatch", "--parsable", "--job-name=lb-" + a.action, f"--time={minutes}"]
     if a.after:
         opts.append(f"--dependency=afterok:{a.after}")
@@ -278,6 +283,8 @@ def main():
         opts += ["-p", "normal", "-c", "4", "--mem=16G"]
     else:
         ram = 96 if large else (16 if partition == "dev" else 32)
+        if (a.experiment or "").startswith("sherlock_internvl35_38b_"):
+            ram = 160
         opts += [
             "-p",
             partition,

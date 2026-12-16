@@ -108,6 +108,16 @@ Environment 55865258 stays on Transformers 5.3.0 for the Qwen runs.
 
     python3 scripts/sherlock/launch.py eval --env 102 --version VERSION --profile 80gb --experiment sherlock_gemma4_31b_de_egma-math.yaml --reuse run.XXXXXXXXXX
 
+Gemma 4 26B-A4B uses the same German and Spanish one-task limits. The English
+file is one six-task run, with a 6-hour limit, to complete the tenth English replicate.
+
+    python3 scripts/sherlock/launch.py eval --env 102 --version VERSION --profile 80gb --experiment sherlock_gemma4_26b.yaml --reuse run.XXXXXXXXXX
+
+InternVL 3.5 38B uses those same task limits. It asks for 160 GB of host
+memory, matching the paper submission, and an 80 GB GPU.
+
+    python3 scripts/sherlock/launch.py eval --env 102 --version VERSION --profile 80gb --experiment sherlock_internvl35_38b_de_theory-of-mind.yaml --reuse run.XXXXXXXXXX
+
 The same large-memory checks cover qwen3vl_30b_local_multirun.yaml, a
 separate six-task, ten-run workload, not a pilot. Review time limits before
 requesting it. Custom YAML names do not infer resource requirements.

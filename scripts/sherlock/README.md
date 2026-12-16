@@ -103,6 +103,8 @@ randomizes option order on its own seed.
 
 Gemma 4 31B uses the same one-task limits in German and Spanish. Attention is
 SDPA because this environment has no FlashAttention wheel. Precision stays BF16.
+Its weights declare Transformers 5.5, so use a setup built from the 5.5.4 pin.
+Environment 55865258 stays on Transformers 5.3.0 for the Qwen runs.
 
     python3 scripts/sherlock/launch.py eval --env 102 --version VERSION --profile 80gb --experiment sherlock_gemma4_31b_de_egma-math.yaml --reuse run.XXXXXXXXXX
 
@@ -168,7 +170,7 @@ pyarrow and json-repair. The separate Linux pins use pyproject's vlm extra
 with the three core versions from uv.lock, not the older requirements.txt.
 Regenerate only on a reviewed dependency change, then create a new setup ID:
 
-    uv pip compile --python-version 3.12 --python-platform x86_64-manylinux_2_17 --extra vlm pyproject.toml --index https://download.pytorch.org/whl/cu124 --index-strategy unsafe-best-match --only-binary :all: --overrides <(printf '%s\n' 'torch==2.6.0+cu124' 'torchvision==0.21.0+cu124' 'transformers==5.3.0' 'pyarrow==18.1.0') --no-header --no-annotate --emit-index-url --emit-build-options -o scripts/sherlock/requirements-py312.txt
+    uv pip compile --python-version 3.12 --python-platform x86_64-manylinux_2_17 --extra vlm pyproject.toml --index https://download.pytorch.org/whl/cu124 --index-strategy unsafe-best-match --only-binary :all: --overrides <(printf '%s\n' 'torch==2.6.0+cu124' 'torchvision==0.21.0+cu124' 'transformers==5.5.4' 'pyarrow==18.1.0') --no-header --no-annotate --emit-index-url --emit-build-options -o scripts/sherlock/requirements-py312.txt
 
 Sherlock nodes are CentOS 7 (glibc 2.17). Torch 2.11 wheels are
 manylinux_2_28 and the PyPI build is CUDA 13, which driver 550 cannot load.

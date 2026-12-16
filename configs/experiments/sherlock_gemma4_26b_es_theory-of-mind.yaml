@@ -1,0 +1,16 @@
+# One Spanish theory-of-mind run for Gemma 4 26B-A4B. Ten replicates are ten separate jobs.
+# Prompt language es uses the es-CO item-bank column and prompt template.
+models:
+  - name: gemma4
+    size: 26B-A4B-it
+    dtype: bfloat16
+    attn_implementation: sdpa
+    max_new_tokens: 1024
+    thinking_budget: 512
+tasks: [theory-of-mind]
+task_overrides:
+  __all__:
+    prompt_language: es
+batch_size: 1
+num_runs: 1
+true_random_option_order: true

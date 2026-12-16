@@ -1,0 +1,15 @@
+# One German matrix-reasoning run for InternVL 3.5 38B. Ten replicates are ten separate jobs.
+models:
+  - name: internvl35
+    size: 38B
+    dtype: bfloat16
+    attn_implementation: sdpa
+    max_new_tokens: 1024
+    thinking_budget: 512
+tasks: [matrix-reasoning]
+task_overrides:
+  __all__:
+    prompt_language: de
+batch_size: 1
+num_runs: 1
+true_random_option_order: true

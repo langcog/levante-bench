@@ -21,6 +21,7 @@ from __future__ import annotations
 import hashlib
 import random
 import re
+import sys
 import tempfile
 from pathlib import Path
 from typing import Any, Optional
@@ -111,29 +112,36 @@ class TinyLLaVAModel(VLMModel):
                 else model_cls.from_pretrained(self.model_name, **load_kwargs)
             )
 
+        def _load_preferring_dtype(load_kwargs: dict[str, Any]):
+            try:
+                load_kwargs["torch_dtype"] = self.dtype
+                return _load_with_kwargs(load_kwargs)
+            except TypeError:
+                load_kwargs.pop("torch_dtype", None)
+                load_kwargs["dtype"] = self.dtype
+                return _load_with_kwargs(load_kwargs)
+
         try:
-            kw["torch_dtype"] = self.dtype
-            m = _load_with_kwargs(kw)
-        except TypeError:
-            kw.pop("torch_dtype", None)
-            kw["dtype"] = self.dtype
-            m = _load_with_kwargs(kw)
-        except ImportError as exc:
-            # Transformers may still route to flash-attn based on checkpoint
-            # defaults even when adapters request eager/sdpa. Retry explicitly.
-            if "flash_attn" not in str(exc).lower() and "flashattention" not in str(exc).lower():
+            m = _load_preferring_dtype(kw)
+        except (ImportError, ValueError) as exc:
+            # Shared defaults request flash-attn. TinyLLaVA rejects that with
+            # either ImportError or "does not support Flash Attention 2".
+            message = str(exc).lower()
+            if "flash" not in message:
                 raise
+            print(
+                (
+                    f"[{self.model_name}] attn_implementation={self.attn_implementation!r} "
+                    f"unavailable; falling back to 'eager' ({type(exc).__name__}: {exc})"
+                ),
+                file=sys.stderr,
+            )
+            self.attn_implementation = "eager"
             kw.pop("torch_dtype", None)
             kw.pop("dtype", None)
             kw["attn_implementation"] = "eager"
             kw["_attn_implementation"] = "eager"
-            try:
-                kw["torch_dtype"] = self.dtype
-                m = _load_with_kwargs(kw)
-            except TypeError:
-                kw.pop("torch_dtype", None)
-                kw["dtype"] = self.dtype
-                m = _load_with_kwargs(kw)
+            m = _load_preferring_dtype(kw)
         if not self.device_map:
             m = m.to(self.device)
         return m

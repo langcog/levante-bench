@@ -1,0 +1,4 @@
+=== [10:38:41] tinyllava size=2.4B lang=es bs=1 runs=10 run_label=rtx3090-2026-12-18-tinyllava-2.4B-es-10x ===
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+  Skip model tinyllava: TinyLlavaForConditionalGeneration does not support Flash Attention 2 yet. Please request to add support where the model is hosted, on its model hub page: https://huggingface.co/tinyllava/TinyLLaVA-Gemma-SigLIP-2.4B/discussions/new or in the Transformers GitHub repo: https://github.com/huggingface/transformers/issues/new
+No results produced.

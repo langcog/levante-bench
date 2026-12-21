@@ -1,0 +1,14 @@
+---
+description: WSL gcloud login must use a pasted authorization code
+alwaysApply: true
+---
+
+# gcloud auth on this WSL machine
+
+`gcloud auth login` opens a browser against `localhost`, and that redirect does not reach the Linux process. Sign in with:
+
+```bash
+gcloud auth login --no-launch-browser
+```
+
+The user completes the browser page and pastes the verification code into the terminal that is waiting for it. A code pasted into chat is bound to that waiting process and cannot be redeemed by a new `gcloud` command. Do not start a second login while one is waiting.

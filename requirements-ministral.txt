@@ -1,0 +1,4 @@
+# Add to an isolated levante-bench[vlm] environment.
+transformers==5.5.4
+mistral-common[image]==1.13.1
+accelerate>=1.0

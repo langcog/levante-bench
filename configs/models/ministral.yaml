@@ -1,0 +1,11 @@
+name: ministral
+size: 3B
+hf_name: ${hf_names.${size}}
+hf_names:
+  3B: mistralai/Ministral-3-3B-Instruct-2512-BF16
+  8B: mistralai/Ministral-3-8B-Instruct-2512-BF16
+  14B: mistralai/Ministral-3-14B-Instruct-2512-BF16
+dtype: bfloat16
+attn_implementation: sdpa
+use_json_format: false
+max_new_tokens: 1024

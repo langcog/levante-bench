@@ -4,7 +4,7 @@ models:
     size: 3.1B
     dtype: float16
     attn_implementation: eager
-    max_new_tokens: 32
+    max_new_tokens: 1024
     use_json_format: false
 tasks: [theory-of-mind]
 task_overrides:

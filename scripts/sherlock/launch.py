@@ -199,7 +199,7 @@ def main():
     )
     parser.add_argument("job", nargs="?", type=int)
     parser.add_argument("--profile", choices=PROFILES, default="hopper")
-    ministral_pilots = ("ministral-3B", "ministral-14B")
+    ministral_pilots = ("ministral-3B", "ministral-8B", "ministral-14B")
     parser.add_argument("--pilot-size", choices=["27B", "0.8B", *ministral_pilots])
     parser.add_argument("--ministral", action="store_true", help="setup with Ministral dependencies")
     parser.add_argument("--env", type=int, help="successful setup job ID")
@@ -221,10 +221,13 @@ def main():
         help="schedule the ten Ministral replicates as separate one-hour array jobs",
     )
     a = parser.parse_args()
-    ministral_eval = a.experiment in {"ministral.yaml", "ministral_14b.yaml"}
+    ministral_eval = a.experiment in {"ministral.yaml", "ministral_8b.yaml", "ministral_14b.yaml"}
     if a.split_runs and (a.action != "eval" or not ministral_eval):
         parser.error("--split-runs requires a Ministral evaluation")
+    is_8b = a.pilot_size == "ministral-8B" or a.experiment == "ministral_8b.yaml"
     is_14b = a.pilot_size == "ministral-14B" or a.experiment == "ministral_14b.yaml"
+    if is_8b and a.profile != "16gb":
+        parser.error("Ministral 8B BF16 uses a 40GB GPU")
     if is_14b and a.profile not in {"48gb", "80gb", "hopper", "h200"}:
         parser.error("Ministral 14B BF16 requires a 48GB or larger GPU")
     if a.action == "inspect":
@@ -349,6 +352,8 @@ def main():
     partition, constraint = PROFILES[a.profile]
     if ministral and a.profile == "16gb":
         constraint = constraint.replace("GPU_CC:7.0|", "")
+    if is_8b:
+        constraint = "(GPU_MEM:40GB)&(GPU_CC:8.0|GPU_CC:8.6)"
     if is_14b and a.profile == "48gb":
         constraint = f"({constraint})&(GPU_CC:8.0|GPU_CC:8.6|GPU_CC:8.9|GPU_CC:9.0)"
     minutes = {"probe": 5, "setup": 60, "smoke": 10, "pilot": 30, "eval": 120}[a.action]
@@ -371,7 +376,7 @@ def main():
         opts += ["-p", "normal", "-c", "4", "--mem=16G"]
     else:
         ram = 96 if large else (16 if partition == "dev" else 32)
-        if is_14b:
+        if is_8b or is_14b:
             ram = 64
         if (a.experiment or "").startswith("sherlock_internvl35_38b_"):
             ram = 160

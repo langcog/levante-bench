@@ -44,7 +44,7 @@ def main(action, output, version, experiment):
         from levante_bench.models.qwen35 import Qwen35Model
         from levante_bench.tasks.vocab import VocabDataset
 
-        ministral = experiment in {"ministral-3B", "ministral-14B"}
+        ministral = experiment in {"ministral-3B", "ministral-8B", "ministral-14B"}
         if ministral:
             from levante_bench.runtime.modeling import build_model, resolve_model_config
 
@@ -110,7 +110,7 @@ def main(action, output, version, experiment):
             "device": "cuda",
         }
     )
-    ministral_eval = experiment in {"ministral.yaml", "ministral_14b.yaml"}
+    ministral_eval = experiment in {"ministral.yaml", "ministral_8b.yaml", "ministral_14b.yaml"}
     if ministral_eval and "SLURM_ARRAY_TASK_ID" in os.environ:
         if int(os.environ["SLURM_ARRAY_TASK_COUNT"]) != cfg.num_runs:
             raise ValueError("Array size must match the requested number of runs")

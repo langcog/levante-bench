@@ -286,6 +286,16 @@ class TestClient(unittest.TestCase):
             preview = self.call(*args, "--profile", "48gb")
         for flag in ("--array=1-10", "--time=60 ", "--mem=64G", "GPU_MEM:48GB"):
             self.assertIn(flag, preview)
+        args8 = ("eval", "--env", "33", "--version", "v1", "--experiment",
+                 "ministral_8b.yaml", "--split-runs")
+        with self.assertRaises(SystemExit):
+            self.call(*args8, "--profile", "48gb")
+        with patch.object(launch, "assets", return_value=(self.scratch, {})):
+            preview = self.call(*args8, "--profile", "16gb")
+        for flag in ("--array=1-10", "--time=60 ", "--mem=64G", "GPU_MEM:40GB"):
+            self.assertIn(flag, preview)
+        self.assertNotIn("GPU_MEM:16GB", preview)
+        self.assertNotIn("GPU_CC:7.0", preview)
 
     def test_failed_transfer_never_submits(self):
         with (

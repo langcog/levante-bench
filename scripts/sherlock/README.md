@@ -130,7 +130,8 @@ to tracked files, not untracked additions. Scope: src, configs, Sherlock
 runtime files, pyproject and uv.lock; data only for pilot/eval:
 `data/assets/manifest.csv` and PNG/JPEG/WebP under VERSION/visual. The filenames
 are not a privacy review. Inspect the contents before authorizing transfer.
-No remote delete, push, pull, or shared group directory writes.
+No remote delete, push, or pull. Remote writes stay inside
+`$GROUP_HOME/levante-bench` and `$SCRATCH/levante-bench`.
 
 The eval path calls `evaluation.runner.run_eval` directly to preserve model
 size overrides, not the CLI's special vocab dispatch. Use runner YAML with
@@ -163,13 +164,21 @@ state and plan a fresh submission; this wrapper does not implement resume.
 If a connection drops during submission check `ssh sherlock 'squeue -u "$USER"'`
 and accounting before retrying. For a pending job check Reason, not idle totals.
 
-Logs: `$HOME/levante-logs/JOBID.log`. Personal scratch:
-`$SCRATCH/levante-bench/{runs,envs,huggingface,uv-cache,results}`. The observed
-home quota was 15 GB, scratch 100 TB with a 90-day last-modification purge.
-Fetch to `~/levante-sherlock-results/JOBID/` promptly. Preserve the exact
-checkout separately: inputs.sha256 identifies content but cannot restore
-uncommitted edits. Fetch includes log, submission, checksums and available
-outputs, not model weights. Record model revision separately for publication.
+Durable files are kept on `$GROUP_HOME/levante-bench`
+(`/home/groups/mcfrank/levante-bench`): `runs/` snapshots, `envs/`
+virtualenvs, `logs/JOBID.log`, and `results/JOBID/` copied when a job
+exits. The job writes that results directory on scratch first. Scratch
+also holds short-term data that can be rebuilt or purged:
+`$SCRATCH/levante-bench/{results,huggingface,uv-cache,tmp}`. Model
+weights stay on scratch so GPU jobs do not read them from the group
+share. A setup ID already on scratch is still used when the share has
+no matching environment. Scratch files that are not modified for 90
+days are purged. Fetch to `~/levante-sherlock-results/JOBID/` promptly,
+from the share and then from scratch results or `$HOME/levante-logs`.
+Preserve the exact checkout separately: inputs.sha256 identifies
+content but cannot restore uncommitted edits. Fetch includes log,
+submission, checksums and available outputs, not model weights. Record
+model revision separately for publication.
 
 ## Dependencies and validation
 

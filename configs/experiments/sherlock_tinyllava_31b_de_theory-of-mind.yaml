@@ -1,0 +1,15 @@
+# One German theory-of-mind run for TinyLLaVA 3.1B. Ten replicates are ten separate jobs.
+models:
+  - name: tinyllava
+    size: 3.1B
+    dtype: float16
+    attn_implementation: eager
+    max_new_tokens: 1024
+    use_json_format: false
+tasks: [theory-of-mind]
+task_overrides:
+  __all__:
+    prompt_language: de
+batch_size: 1
+num_runs: 1
+true_random_option_order: true

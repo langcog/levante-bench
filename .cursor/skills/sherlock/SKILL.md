@@ -8,6 +8,9 @@ description: Run levante-bench on Stanford Sherlock from local Cursor/WSL. Use f
 Read [the runbook](../../../scripts/sherlock/README.md). Execute locally from
 the checkout in the same WSL distro and user as the authenticated SSH connection.
 Do not move the editor, credentials or the entire repository onto the cluster.
+Keep durable Sherlock files on `$GROUP_HOME/levante-bench`. Leave
+short-term job files, caches and model weights on `$SCRATCH/levante-bench`.
+Jobs copy results to the share when they exit.
 
 Default split: the local RTX 3090 handles Qwen workloads fitting 24 GB;
 Sherlock is primarily for larger models without reducing precision. Check local

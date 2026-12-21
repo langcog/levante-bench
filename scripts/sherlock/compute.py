@@ -2,7 +2,10 @@
 
 import csv
 import json
+import os
+import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 
@@ -41,12 +44,28 @@ def main(action, output, version, experiment):
         from levante_bench.models.qwen35 import Qwen35Model
         from levante_bench.tasks.vocab import VocabDataset
 
-        if experiment not in {"27B", "0.8B"}:
-            raise ValueError("Explicit Qwen3.5 pilot size required")
-        model_id = f"Qwen/Qwen3.5-{experiment}"
+        ministral = experiment in {"ministral-3B", "ministral-14B"}
+        if ministral:
+            from levante_bench.runtime.modeling import build_model, resolve_model_config
+
+            if not torch.cuda.is_bf16_supported():
+                raise RuntimeError("Ministral pilot requires BF16")
+            cfg = resolve_model_config("ministral", {"size": experiment.split("-")[1]})
+            model_id = cfg["hf_name"]
+            model = build_model("ministral", cfg, "cuda", auto_load=False)
+        elif experiment in {"27B", "0.8B"}:
+            model_id = f"Qwen/Qwen3.5-{experiment}"
+            model = Qwen35Model(
+                model_name=model_id,
+                device="cuda",
+                dtype="bfloat16",
+                attn_implementation="sdpa",
+            )
+        else:
+            raise ValueError("Unknown pilot model")
         # Paper baseline: _defaults.yaml thinking budget and the 1024-token sbatch cap.
         max_new_tokens = 1024
-        thinking_budget = 512
+        thinking_budget = 0 if ministral else 512
         info.update(
             model_id=model_id,
             dtype="bfloat16",
@@ -59,14 +78,12 @@ def main(action, output, version, experiment):
         task = get_task_def("vocab", version, data_root=root)
         dataset = VocabDataset(task_def=task, version=version, data_root=root)
         trials = [dataset[i] for i in range(5)]
-        model = Qwen35Model(
-            model_name=model_id,
-            device="cuda",
-            dtype="bfloat16",
-            attn_implementation="sdpa",
-        )
         model.thinking_budget = thinking_budget
         model.load()
+        if ministral:
+            info["revision"] = getattr(model.model.config, "_commit_hash", None)
+            info["images"] = [trial["option_image_paths"] for trial in trials]
+            (out / "runtime.json").write_text(json.dumps(info, indent=2))
         parsed = 0
         with (out / "pilot.jsonl").open("w") as f:
             for trial in trials:
@@ -93,8 +110,21 @@ def main(action, output, version, experiment):
             "device": "cuda",
         }
     )
+    ministral_eval = experiment in {"ministral.yaml", "ministral_14b.yaml"}
+    if ministral_eval and "SLURM_ARRAY_TASK_ID" in os.environ:
+        if int(os.environ["SLURM_ARRAY_TASK_COUNT"]) != cfg.num_runs:
+            raise ValueError("Array size must match the requested number of runs")
+        cfg.num_runs = 1
     OmegaConf.save(cfg, out / "experiment.yaml", resolve=True)
-    results = run_eval(cfg)
+    if ministral_eval:
+        # Read repeated trials from job-local storage, not group home.
+        with tempfile.TemporaryDirectory() as staging:
+            cfg.data_root = str(shutil.copytree(root, Path(staging) / "data"))
+            results = run_eval(cfg)
+        if len(results) != cfg.num_runs:
+            raise RuntimeError(f"Expected {cfg.num_runs} runs, got {len(results)}")
+    else:
+        results = run_eval(cfg)
     if len(results) < len(cfg.models):
         raise RuntimeError("Missing model outputs")
     for summary in results.values():

@@ -12,8 +12,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 HOST = "sherlock"
+# `$GROUP_HOME/levante-bench`. Scratch holds job I/O, caches and temp files.
+KEEP = "/home/groups/mcfrank/levante-bench"
 PROFILES = {
     "dev": ("dev", ""),
+    "16gb": (
+        "owners",
+        "(GPU_MEM:16GB|GPU_MEM:24GB|GPU_MEM:32GB|GPU_MEM:40GB)&(GPU_CC:7.0|GPU_CC:8.0|GPU_CC:8.6)",
+    ),
     "48gb": ("owners", "GPU_MEM:48GB|GPU_MEM:80GB|GPU_MEM:141GB"),
     "80gb": ("owners", "GPU_MEM:80GB|GPU_MEM:141GB"),
     "hopper": ("owners", "GPU_SKU:H100_SXM5|GPU_SKU:H200_SXM5"),
@@ -55,6 +61,12 @@ TASK_MINUTES = {
 }
 LARGE_EXPERIMENTS.update(TASK_MINUTES)
 LARGE_EXPERIMENTS.add("sherlock_gemma4_26b.yaml")
+# 9B fits an A40, so these limits stay out of LARGE_EXPERIMENTS.
+QWEN9B_MINUTES = {
+    f"sherlock_qwen35_9b_{lang}_{task}.yaml": minutes
+    for lang in ("de", "es")
+    for task, minutes in _TASK_LIMITS.items()
+}
 
 
 def run(*cmd, capture=False, **kwargs):
@@ -70,7 +82,11 @@ def remote(script, *args, capture=False):
         "BatchMode=yes",
         HOST,
         shlex.join(["bash", "-l", "-s", "--", *args]),
-        input='set -eo pipefail; umask 077; : "${SCRATCH:?}"\n' + script,
+        input=(
+            'set -eo pipefail; umask 027; : "${SCRATCH:?}"; : "${GROUP_HOME:?}"; '
+            'keep="$GROUP_HOME/levante-bench"\n'
+            + script
+        ),
         capture=capture,
     )
 
@@ -107,6 +123,7 @@ def source_files():
         "src",
         "configs",
         "scripts/sherlock",
+        "requirements-ministral.txt",
         "pyproject.toml",
         "uv.lock",
         capture=True,
@@ -120,7 +137,7 @@ def source_files():
             and os.path.lexists(n)
             and (
                 n.endswith((".py", ".yaml", ".csv", ".toml", ".lock", ".sbatch"))
-                or n == "scripts/sherlock/requirements-py312.txt"
+                or n in {"scripts/sherlock/requirements-py312.txt", "requirements-ministral.txt"}
             )
         ],
     )
@@ -151,6 +168,7 @@ def upload(base, files, dest, previous=None):
     run(
         "rsync",
         "-rt",
+        "--chmod=Dg+rx,Fg+r",
         *reuse,
         "--from0",
         "--files-from=-",
@@ -181,7 +199,9 @@ def main():
     )
     parser.add_argument("job", nargs="?", type=int)
     parser.add_argument("--profile", choices=PROFILES, default="hopper")
-    parser.add_argument("--pilot-size", choices=["27B", "0.8B"])
+    ministral_pilots = ("ministral-3B", "ministral-14B")
+    parser.add_argument("--pilot-size", choices=["27B", "0.8B", *ministral_pilots])
+    parser.add_argument("--ministral", action="store_true", help="setup with Ministral dependencies")
     parser.add_argument("--env", type=int, help="successful setup job ID")
     parser.add_argument("--version", help="reviewed asset version")
     parser.add_argument(
@@ -196,10 +216,20 @@ def main():
     parser.add_argument(
         "--after", type=int, help="eval starts after this job exits 0"
     )
+    parser.add_argument(
+        "--split-runs", action="store_true",
+        help="schedule the ten Ministral replicates as separate one-hour array jobs",
+    )
     a = parser.parse_args()
+    ministral_eval = a.experiment in {"ministral.yaml", "ministral_14b.yaml"}
+    if a.split_runs and (a.action != "eval" or not ministral_eval):
+        parser.error("--split-runs requires a Ministral evaluation")
+    is_14b = a.pilot_size == "ministral-14B" or a.experiment == "ministral_14b.yaml"
+    if is_14b and a.profile not in {"48gb", "80gb", "hopper", "h200"}:
+        parser.error("Ministral 14B BF16 requires a 48GB or larger GPU")
     if a.action == "inspect":
         return remote(
-            'sh_part; echo "$HOME $SCRATCH"; module load python/3.12.1 uv gcc/12.4.0; python3 -V; uv --version; command -v rsync'
+            'sh_part; echo "$HOME $SCRATCH $keep"; module load python/3.12.1 uv gcc/12.4.0; python3 -V; uv --version; command -v rsync'
         )
     if a.action in ("status", "logs", "fetch"):
         if not a.job or a.job < 1:
@@ -211,14 +241,38 @@ def main():
                 job,
             )
         if a.action == "logs":
-            return remote('tail -n 100 "$HOME/levante-logs/$1.log"', job)
+            return remote(
+                'if [[ -f $keep/logs/$1.log ]]; then tail -n 100 "$keep/logs/$1.log"; '
+                'elif [[ -f $HOME/levante-logs/$1.log ]]; then tail -n 100 "$HOME/levante-logs/$1.log"; '
+                'else echo "no log for $1" >&2; exit 1; fi',
+                job,
+            )
         dest = Path.home() / "levante-sherlock-results" / job
         dest.mkdir(mode=0o700, parents=True, exist_ok=True)
         src = remote(
-            'echo "$SCRATCH/levante-bench/results/$1"', job, capture=True
+            'if [[ -d $keep/results/$1 ]]; then echo "$keep/results/$1"; '
+            'elif [[ -d $SCRATCH/levante-bench/results/$1 ]]; then echo "$SCRATCH/levante-bench/results/$1"; '
+            'else echo "no results for $1" >&2; exit 1; fi',
+            job,
+            capture=True,
         ).strip()
-        if not re.fullmatch(r"/[\w./-]+/levante-bench/results/" + job, src):
+        if not re.fullmatch(
+            rf"(?:{re.escape(KEEP)}|/[\w./-]+/levante-bench)/results/{job}",
+            src,
+        ):
             parser.error("Unexpected results path")
+        log = remote(
+            'if [[ -f $keep/logs/$1.log ]]; then echo "$keep/logs/$1.log"; '
+            'elif [[ -f $HOME/levante-logs/$1.log ]]; then echo "$HOME/levante-logs/$1.log"; '
+            'else echo "no log for $1" >&2; exit 1; fi',
+            job,
+            capture=True,
+        ).strip()
+        if not re.fullmatch(
+            rf"(?:{re.escape(KEEP)}/logs|/[\w./-]+/levante-logs)/{job}\.log",
+            log,
+        ):
+            parser.error("Unexpected log path")
         run(
             "rsync",
             "-rt",
@@ -233,7 +287,7 @@ def main():
             "-t",
             "-e",
             "ssh -o BatchMode=yes",
-            HOST + ":levante-logs/" + job + ".log",
+            HOST + ":" + log,
             str(dest) + "/",
         )
         print(dest)
@@ -241,7 +295,9 @@ def main():
     if a.job is not None:
         parser.error("unexpected job ID")
     if (a.action == "pilot") != bool(a.pilot_size):
-        parser.error("pilot requires --pilot-size 27B or 0.8B; omit for other actions")
+        parser.error("pilot requires --pilot-size; omit for other actions")
+    if a.ministral and a.action != "setup":
+        parser.error("--ministral only applies to setup")
     large = a.pilot_size == "27B" or a.experiment in LARGE_EXPERIMENTS
     if large and a.profile not in ("80gb", "hopper", "h200"):
         parser.error("large BF16 runs require --profile 80gb, hopper or h200")
@@ -256,17 +312,45 @@ def main():
     if a.action in ("smoke", "pilot", "eval") and (not a.env or a.env < 1):
         parser.error("--env SETUP_JOB_ID required")
     files = source_files()
+    ministral = a.pilot_size in ministral_pilots or ministral_eval
+    if a.ministral or ministral:
+        for required in ("requirements-ministral.txt", "src/levante_bench/models/ministral.py",
+                         "configs/models/ministral.yaml"):
+            if required not in files:
+                parser.error(f"Missing tracked input: {required}")
     data = {}
     if a.action in ("pilot", "eval"):
         if not re.fullmatch(r"[A-Za-z0-9][\w.-]*", a.version or ""):
             parser.error("explicit --version required")
         base, data = assets(a.version)
+        if ministral_eval:
+            data = {
+                name: digest for name, digest in data.items()
+                if name == "manifest.csv" or (
+                    name.startswith(f"{a.version}/visual/")
+                    and "/same-different-selection/" not in name
+                )
+            }
+        if a.pilot_size in ministral_pilots:
+            from levante_bench.config import get_task_def
+            from levante_bench.tasks.vocab import VocabDataset
+
+            task = get_task_def("vocab", a.version, data_root=base.parent)
+            dataset = VocabDataset(task_def=task, version=a.version, data_root=base.parent)
+            names = {"manifest.csv"}
+            for i in range(5):
+                names.update(str(Path(p).relative_to(base)) for p in dataset[i]["option_image_paths"])
+            data = {name: data[name] for name in sorted(names)}
         if a.action == "eval" and (
             not re.fullmatch(r"[\w-]+\.yaml", a.experiment or "")
             or "configs/experiments/" + a.experiment not in files
         ):
             parser.error("specify a tracked --experiment FILE.yaml")
     partition, constraint = PROFILES[a.profile]
+    if ministral and a.profile == "16gb":
+        constraint = constraint.replace("GPU_CC:7.0|", "")
+    if is_14b and a.profile == "48gb":
+        constraint = f"({constraint})&(GPU_CC:8.0|GPU_CC:8.6|GPU_CC:8.9|GPU_CC:9.0)"
     minutes = {"probe": 5, "setup": 60, "smoke": 10, "pilot": 30, "eval": 120}[a.action]
     if large and a.action == "pilot":
         minutes = 60
@@ -274,17 +358,25 @@ def main():
         minutes = 240
     if a.action == "eval" and a.experiment in TASK_MINUTES:
         minutes = TASK_MINUTES[a.experiment]
-    if a.action == "eval" and a.experiment == "sherlock_gemma4_26b.yaml":
-        minutes = 360
+    if ministral_eval or a.experiment == "sherlock_gemma4_26b.yaml":
+        minutes = 60 if a.split_runs else 360
+    if a.action == "eval" and a.experiment in QWEN9B_MINUTES:
+        minutes = QWEN9B_MINUTES[a.experiment]
     opts = ["sbatch", "--parsable", "--job-name=lb-" + a.action, f"--time={minutes}"]
+    if a.split_runs:
+        opts.append("--array=1-10")
     if a.after:
         opts.append(f"--dependency=afterok:{a.after}")
     if a.action == "setup":
         opts += ["-p", "normal", "-c", "4", "--mem=16G"]
     else:
         ram = 96 if large else (16 if partition == "dev" else 32)
+        if is_14b:
+            ram = 64
         if (a.experiment or "").startswith("sherlock_internvl35_38b_"):
             ram = 160
+        if (a.experiment or "").startswith("sherlock_qwen35_9b_"):
+            ram = 64
         opts += [
             "-p",
             partition,
@@ -300,7 +392,7 @@ def main():
         a.action,
         str(a.env or 0),
         a.version or "-",
-        a.experiment or a.pilot_size or "-",
+        a.experiment or a.pilot_size or ("ministral" if a.ministral else "-"),
     ]
     commit = run("git", "rev-parse", "HEAD", capture=True).strip()
     print(commit, len(files), "source files;", len(data), "asset files", flush=True)
@@ -309,18 +401,28 @@ def main():
         print("Preview only. No network or writes.", *files, *data, sep="\n")
         return
     path = remote(
-        'mkdir -p "$SCRATCH/levante-bench/runs" "$HOME/levante-logs"; mktemp -d "$SCRATCH/levante-bench/runs/run.XXXXXXXXXX"',
+        'mkdir -p "$keep/runs" "$keep/logs"; mktemp -d "$keep/runs/run.XXXXXXXXXX"',
         capture=True,
     ).strip()
-    if not re.fullmatch(r"/[\w./-]+/levante-bench/runs/run\.[A-Za-z0-9]+", path):
+    if not re.fullmatch(re.escape(KEEP) + r"/runs/run\.[A-Za-z0-9]+", path):
         parser.error("Unexpected snapshot path")
     print("Snapshot:", path, flush=True)
     upload(ROOT, files, path)
     if data:
         remote('mkdir -p "$1/data/assets"', path)
-        previous = (
-            path.rsplit("/", 1)[0] + "/" + a.reuse + "/data/assets" if a.reuse else None
-        )
+        previous = None
+        if a.reuse:
+            previous = remote(
+                'for base in "$keep/runs" "$SCRATCH/levante-bench/runs"; do '
+                'd="$base/$1/data/assets"; if [[ -d $d ]]; then echo "$d"; exit 0; fi; '
+                'done; echo "missing snapshot: $1" >&2; exit 1',
+                a.reuse,
+                capture=True,
+            ).strip()
+            if not re.fullmatch(
+                r"/[\w./-]+/run\.[A-Za-z0-9]+/data/assets", previous
+            ):
+                parser.error("Unexpected reuse path")
         upload(base, data, path + "/data/assets", previous)
     with tempfile.TemporaryDirectory() as d:
         folder = Path(d)
@@ -333,7 +435,7 @@ def main():
         )
         upload(folder, ["submission.json", "inputs.sha256"], path)
     remote(
-        'cd "$1"; shift; exec sbatch --output="$HOME/levante-logs/%j.log" --open-mode=append "$@"',
+        'cd "$1"; shift; exec sbatch --output="$keep/logs/%j.log" --open-mode=append "$@"',
         path,
         *opts[1:],
     )

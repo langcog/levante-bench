@@ -146,6 +146,43 @@ class TinyLLaVAModel(VLMModel):
             m = m.to(self.device)
         return m
 
+    def _retie_output_embeddings(self) -> None:
+        """Tie the output head to the token embeddings after loading.
+
+        TinyLLaVA's own ``tie_weights`` accepts no arguments. Transformers 5
+        calls it with ``missing_keys`` during ``from_pretrained``, that call
+        fails, and the output head stays randomly initialized. Calling
+        ``tie_weights`` again is not enough when the checkpoint leaves the
+        head untied, so the head is pointed at the token embeddings directly.
+        """
+        language_model = getattr(self.model, "language_model", None)
+        if language_model is None:
+            return
+        config = getattr(language_model, "config", None)
+        if config is not None and hasattr(config, "tie_word_embeddings"):
+            config.tie_word_embeddings = True
+        if hasattr(language_model, "tie_weights"):
+            try:
+                language_model.tie_weights()
+            except TypeError:
+                pass
+        output_embeddings = getattr(language_model, "get_output_embeddings", lambda: None)()
+        input_embeddings = getattr(language_model, "get_input_embeddings", lambda: None)()
+        output_weight = getattr(output_embeddings, "weight", None)
+        input_weight = getattr(input_embeddings, "weight", None)
+        if output_weight is None or input_weight is None:
+            raise RuntimeError("TinyLLaVA output head or token embeddings are missing")
+        if tuple(output_weight.shape) != tuple(input_weight.shape):
+            raise RuntimeError(
+                "TinyLLaVA output head shape does not match the token embeddings"
+            )
+        if output_weight.data_ptr() != input_weight.data_ptr():
+            output_embeddings.weight = input_weight
+        if output_embeddings.weight.data_ptr() != input_weight.data_ptr():
+            raise RuntimeError(
+                "TinyLLaVA output head was not tied to the token embeddings"
+            )
+
     def load(self) -> None:
         """Load TinyLLaVA model and tokenizer from HuggingFace."""
         from transformers import AutoTokenizer
@@ -186,6 +223,7 @@ class TinyLLaVAModel(VLMModel):
                 model_cls._levante_tie_weights_patch = True
 
             self.model = self._from_pretrained_causal_lm(model_cls=model_cls)
+        self._retie_output_embeddings()
         self.model.eval()
 
         cfg = self.model.config

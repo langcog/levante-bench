@@ -1,0 +1,16 @@
+# Run one size at a time. Set size to 8B or 14B for larger checkpoints.
+# Install requirements-ministral.txt in a separate benchmark environment.
+models:
+  - name: ministral
+    size: 3B
+tasks: [egma-math, matrix-reasoning, mental-rotation, theory-of-mind, trog, vocab]
+task_overrides:
+  __all__:
+    prompt_language: en
+data_root: data
+output_dir: results
+version: v1
+device: cuda
+batch_size: 1
+num_runs: 10
+true_random_option_order: true

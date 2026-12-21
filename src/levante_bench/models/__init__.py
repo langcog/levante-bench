@@ -19,6 +19,7 @@ for _module_name in (
     "babyllava_v2",
     "gemma3",
     "gemma4",
+    "ministral",
     "molmo2",
     "hf_hosted",
     "gemini",

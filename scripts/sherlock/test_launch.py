@@ -19,6 +19,13 @@ class TestClient(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.scratch = Path(tmp.name)
+        group = tempfile.TemporaryDirectory()
+        self.addCleanup(group.cleanup)
+        self.group_home = Path(group.name)
+        self.keep = self.group_home / "levante-bench"
+        keep_patch = patch.object(launch, "KEEP", str(self.keep))
+        keep_patch.start()
+        self.addCleanup(keep_patch.stop)
         self.commands = []
         self.real_run = launch.run
         self.addCleanup(os.chdir, Path.cwd())
@@ -47,7 +54,12 @@ class TestClient(unittest.TestCase):
                 "--",
                 *args,
                 **kw,
-                env=dict(os.environ, SCRATCH=str(self.scratch), HOME=str(self.scratch)),
+                env=dict(
+                    os.environ,
+                    SCRATCH=str(self.scratch),
+                    HOME=str(self.scratch),
+                    GROUP_HOME=str(self.group_home),
+                ),
             )
         if cmd[0] == "rsync":
             cmd = [arg.removeprefix("sherlock:") for arg in cmd]
@@ -70,12 +82,14 @@ class TestClient(unittest.TestCase):
     def test_probe_round_trip(self):
         self.call("probe", "--submit")
         path, *args = self.commands[0]
+        self.assertTrue(str(path).startswith(str(self.keep) + "/runs/run."))
         self.assertIn("--constraint=GPU_SKU:H100_SXM5|GPU_SKU:H200_SXM5", args)
         self.assertIn("owners", args)
         self.assertFalse((Path(path) / "data").exists())
         env = dict(
             os.environ,
             SCRATCH=str(self.scratch),
+            GROUP_HOME=str(self.group_home),
             SLURM_JOB_ID="123",
             SLURM_SUBMIT_DIR=path,
         )
@@ -84,13 +98,15 @@ class TestClient(unittest.TestCase):
         self.assertTrue(
             (self.scratch / "levante-bench/results/123/nvidia-smi.txt").exists()
         )
+        self.assertTrue((self.keep / "results/123/nvidia-smi.txt").exists())
         (Path(path) / "pyproject.toml").write_text("changed")
         result = subprocess.run(
             ["bash", "-c", script], cwd=path, env=env, capture_output=True, check=False
         )
         self.assertNotEqual(result.returncode, 0)
         with patch.object(Path, "home", return_value=self.scratch):
-            log = self.scratch / "levante-logs/123.log"
+            log = self.keep / "logs/123.log"
+            log.parent.mkdir(parents=True, exist_ok=True)
             log.write_text("test")
             with patch.object(launch, "ROOT", self.scratch):
                 self.call("fetch", "123")
@@ -226,6 +242,13 @@ class TestClient(unittest.TestCase):
             self.assertIn("--time=60", preview)
             self.assertIn("--mem=160G", preview)
             self.assertIn("GPU_MEM:80GB|GPU_MEM:141GB", preview)
+            name = "sherlock_qwen35_9b_de_theory-of-mind.yaml"
+            preview = self.call(
+                "eval", "--experiment", name, *common, "--profile", "48gb"
+            )
+            self.assertIn("--time=60", preview)
+            self.assertIn("--mem=64G", preview)
+            self.assertIn("GPU_MEM:48GB|GPU_MEM:80GB|GPU_MEM:141GB", preview)
             name = "sherlock_gemma4_26b.yaml"
             with self.assertRaises(SystemExit):
                 self.call("eval", "--experiment", name, *common, "--profile", "48gb")
@@ -235,6 +258,34 @@ class TestClient(unittest.TestCase):
             self.assertIn("--time=360", preview)
             self.assertIn("--mem=96G", preview)
             self.assertIn("GPU_MEM:80GB|GPU_MEM:141GB", preview)
+
+    def test_ministral_setup_and_pilot(self):
+        self.call("setup", "--ministral", "--submit")
+        path, *args = self.commands[0]
+        self.assertEqual(args[-1], "ministral")
+        self.assertTrue((Path(path) / "requirements-ministral.txt").is_file())
+        self.assertTrue((Path(path) / "configs/models/ministral.yaml").is_file())
+        self.assertTrue((Path(path) / "src/levante_bench/models/ministral.py").is_file())
+        with self.assertRaises(SystemExit):
+            self.call("probe", "--ministral")
+
+    def test_ministral_split_runs(self):
+        with patch.object(launch, "assets", return_value=(self.scratch, {})):
+            preview = self.call(
+                "eval", "--env", "33", "--version", "v1", "--profile", "16gb",
+                "--experiment", "ministral.yaml", "--split-runs",
+            )
+        self.assertIn("--array=1-10", preview)
+        self.assertIn("--time=60 ", preview)
+        self.assertNotIn("GPU_CC:7.0", preview)
+        args = ("eval", "--env", "33", "--version", "v1", "--experiment",
+                "ministral_14b.yaml", "--split-runs")
+        with self.assertRaises(SystemExit):
+            self.call(*args, "--profile", "16gb")
+        with patch.object(launch, "assets", return_value=(self.scratch, {})):
+            preview = self.call(*args, "--profile", "48gb")
+        for flag in ("--array=1-10", "--time=60 ", "--mem=64G", "GPU_MEM:48GB"):
+            self.assertIn(flag, preview)
 
     def test_failed_transfer_never_submits(self):
         with (

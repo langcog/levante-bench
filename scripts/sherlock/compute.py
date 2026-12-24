@@ -110,12 +110,16 @@ def main(action, output, version, experiment):
             "device": "cuda",
         }
     )
-    ministral_eval = experiment in {"ministral.yaml", "ministral_8b.yaml", "ministral_14b.yaml"}
+    ministral_eval = experiment == "ministral.yaml" or (
+        experiment.startswith("ministral_") and experiment.endswith(".yaml")
+    )
     if ministral_eval and "SLURM_ARRAY_TASK_ID" in os.environ:
         if int(os.environ["SLURM_ARRAY_TASK_COUNT"]) != cfg.num_runs:
             raise ValueError("Array size must match the requested number of runs")
         cfg.num_runs = 1
     OmegaConf.save(cfg, out / "experiment.yaml", resolve=True)
+    if experiment.endswith("_forced.yaml"):
+        os.environ["FORCE_BINARY_LABEL_SCORING"] = "1"
     if ministral_eval:
         # Read repeated trials from job-local storage, not group home.
         with tempfile.TemporaryDirectory() as staging:
@@ -134,6 +138,15 @@ def main(action, output, version, experiment):
             raise RuntimeError(
                 f"Missing tasks in {summary}: {set(cfg.tasks) - completed}"
             )
+        if experiment.endswith("_forced.yaml"):
+            task_csv = Path(summary).with_name("vocab.csv").parent
+            for task in cfg.tasks:
+                with (task_csv / f"{task}.csv").open() as handle:
+                    methods = {row["parse_method"] for row in csv.DictReader(handle)}
+                if methods != {"choice_binary_logits_forced"}:
+                    raise RuntimeError(
+                        f"Forced scoring fell back on {task}: {sorted(methods)}"
+                    )
 
 
 if __name__ == "__main__":

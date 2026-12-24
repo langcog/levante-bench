@@ -1,0 +1,14 @@
+models:
+  - name: ministral
+    size: 14B
+tasks: [egma-math, matrix-reasoning, mental-rotation, theory-of-mind, trog, vocab]
+task_overrides:
+  __all__:
+    prompt_language: de
+data_root: data
+output_dir: results
+version: v1
+device: cuda
+batch_size: 1
+num_runs: 1
+true_random_option_order: false

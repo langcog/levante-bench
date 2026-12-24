@@ -50,8 +50,7 @@ class MinistralModel(VLMModel):
             {"role": "user", "content": content},
         ]
 
-    @torch.inference_mode()
-    def generate(self, prompt_text, image_paths=None, max_new_tokens=1024):
+    def _model_inputs(self, prompt_text, image_paths=None):
         # The backend's return_tensors="pt" stacks images before padding,
         # which fails for different-sized context and option images.
         tokens = self.processor.apply_chat_template(
@@ -71,9 +70,42 @@ class MinistralModel(VLMModel):
             ]
             inputs["pixel_values"] = torch.stack(padded).to(self.device, self.dtype)
             inputs["image_sizes"] = torch.tensor(sizes, device=self.device)
+        return inputs
 
+    @torch.inference_mode()
+    def generate(self, prompt_text, image_paths=None, max_new_tokens=1024):
+        inputs = self._model_inputs(prompt_text, image_paths)
         output = self.model.generate(
             **inputs, do_sample=False, max_new_tokens=max_new_tokens
         )
         answer = output[0, inputs["input_ids"].shape[1] :]
         return self.processor.decode(answer.tolist(), skip_special_tokens=True)
+
+    @torch.inference_mode()
+    def score_choices(
+        self,
+        prompt_text: str,
+        image_paths: list[str],
+        choice_texts: tuple[str, str] = ("1", "2"),
+    ) -> dict:
+        """Return next-token logits for two one-token choices."""
+        if len(choice_texts) != 2:
+            raise ValueError("Ministral forced scoring expects two choices")
+        choice_ids = []
+        for choice in choice_texts:
+            toks = self.processor.encode(choice, add_special_tokens=False)
+            if len(toks) != 1:
+                raise ValueError(
+                    f"Choice {choice!r} must map to one token; got ids={toks}"
+                )
+            choice_ids.append(toks[0])
+        inputs = self._model_inputs(prompt_text, image_paths)
+        output = self.model(**inputs)
+        selected = output.logits[0, -1, choice_ids].float()
+        probs = torch.softmax(selected, dim=-1)
+        return {
+            "choice_texts": list(choice_texts),
+            "choice_token_ids": choice_ids,
+            "choice_logits": [float(selected[0].item()), float(selected[1].item())],
+            "choice_probs": [float(probs[0].item()), float(probs[1].item())],
+        }

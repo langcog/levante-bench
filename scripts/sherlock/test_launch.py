@@ -296,6 +296,57 @@ class TestClient(unittest.TestCase):
             self.assertIn(flag, preview)
         self.assertNotIn("GPU_MEM:16GB", preview)
         self.assertNotIn("GPU_CC:7.0", preview)
+        with patch.object(launch, "assets", return_value=(self.scratch, {})):
+            preview = self.call(
+                "eval", "--env", "33", "--version", "v1", "--profile", "16gb",
+                "--experiment", "ministral_3b_baseline.yaml",
+            )
+        self.assertIn("--time=60 ", preview)
+        self.assertNotIn("--array=", preview)
+        with self.assertRaises(SystemExit):
+            self.call(
+                "eval", "--env", "33", "--version", "v1", "--profile", "16gb",
+                "--experiment", "ministral_14b_baseline.yaml",
+            )
+        with patch.object(launch, "assets", return_value=(self.scratch, {})):
+            preview = self.call(
+                "eval", "--env", "33", "--version", "v1", "--profile", "16gb",
+                "--experiment", "ministral_3b_forced.yaml",
+            )
+        self.assertIn("--time=60 ", preview)
+        self.assertNotIn("--array=", preview)
+        with self.assertRaises(SystemExit):
+            self.call(
+                "eval", "--env", "33", "--version", "v1", "--profile", "16gb",
+                "--experiment", "ministral_14b_forced.yaml",
+            )
+        with patch.object(launch, "assets", return_value=(self.scratch, {})):
+            preview = self.call(
+                "eval", "--env", "33", "--version", "v1", "--profile", "16gb",
+                "--experiment", "ministral_8b_forced.yaml",
+            )
+        self.assertIn("--time=60 ", preview)
+        self.assertIn("--mem=64G", preview)
+        self.assertIn("GPU_MEM:40GB", preview)
+        self.assertNotIn("--array=", preview)
+        with self.assertRaises(SystemExit):
+            self.call(
+                "eval", "--env", "33", "--version", "v1", "--profile", "48gb",
+                "--experiment", "ministral_8b_forced.yaml",
+            )
+        with patch.object(launch, "assets", return_value=(self.scratch, {
+            "manifest.csv": "a",
+            "v1/translations/item-bank-translations.csv": "b",
+            "v1/visual/vocab/a.webp": "c",
+            "v1/visual/same-different-selection/x.webp": "d",
+        })):
+            preview = self.call(
+                "eval", "--env", "33", "--version", "v1", "--profile", "48gb",
+                "--experiment", "ministral_14b_es.yaml", "--split-runs",
+            )
+        self.assertIn("--array=1-10", preview)
+        self.assertIn("v1/translations/item-bank-translations.csv", preview)
+        self.assertNotIn("same-different-selection", preview)
 
     def test_failed_transfer_never_submits(self):
         with (

@@ -221,11 +221,16 @@ def main():
         help="schedule the ten Ministral replicates as separate one-hour array jobs",
     )
     a = parser.parse_args()
-    ministral_eval = a.experiment in {"ministral.yaml", "ministral_8b.yaml", "ministral_14b.yaml"}
+    ministral_eval = a.experiment == "ministral.yaml" or bool(
+        re.fullmatch(
+            r"ministral_(3b|8b|14b)(_(de|es))?(_(baseline|forced))?\.yaml",
+            a.experiment or "",
+        )
+    )
     if a.split_runs and (a.action != "eval" or not ministral_eval):
         parser.error("--split-runs requires a Ministral evaluation")
-    is_8b = a.pilot_size == "ministral-8B" or a.experiment == "ministral_8b.yaml"
-    is_14b = a.pilot_size == "ministral-14B" or a.experiment == "ministral_14b.yaml"
+    is_8b = a.pilot_size == "ministral-8B" or (a.experiment or "").startswith("ministral_8b")
+    is_14b = a.pilot_size == "ministral-14B" or (a.experiment or "").startswith("ministral_14b")
     if is_8b and a.profile != "16gb":
         parser.error("Ministral 8B BF16 uses a 40GB GPU")
     if is_14b and a.profile not in {"48gb", "80gb", "hopper", "h200"}:
@@ -329,7 +334,7 @@ def main():
         if ministral_eval:
             data = {
                 name: digest for name, digest in data.items()
-                if name == "manifest.csv" or (
+                if name in {"manifest.csv", f"{a.version}/translations/item-bank-translations.csv"} or (
                     name.startswith(f"{a.version}/visual/")
                     and "/same-different-selection/" not in name
                 )
@@ -364,7 +369,7 @@ def main():
     if a.action == "eval" and a.experiment in TASK_MINUTES:
         minutes = TASK_MINUTES[a.experiment]
     if ministral_eval or a.experiment == "sherlock_gemma4_26b.yaml":
-        minutes = 60 if a.split_runs else 360
+        minutes = 60 if a.split_runs or str(a.experiment).endswith(("_baseline.yaml", "_forced.yaml")) else 360
     if a.action == "eval" and a.experiment in QWEN9B_MINUTES:
         minutes = QWEN9B_MINUTES[a.experiment]
     opts = ["sbatch", "--parsable", "--job-name=lb-" + a.action, f"--time={minutes}"]

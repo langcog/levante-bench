@@ -40,3 +40,31 @@ def test_ministral_interleaved_images_and_continuation(tmp_path):
     assert inputs["image_sizes"].tolist() == [[4, 8], [8, 4]]
     assert inputs["max_new_tokens"] == 10 and not inputs["do_sample"]
     model.processor.decode.assert_called_once_with([3], skip_special_tokens=True)
+
+
+def test_ministral_score_choices_uses_padded_images(tmp_path):
+    config = resolve_model_config("ministral")
+    model = build_model("ministral", config, "cpu", auto_load=False)
+    paths = [tmp_path / "context.png", tmp_path / "option.png"]
+    for path, size in zip(paths, [(8, 4), (4, 8)]):
+        Image.new("RGB", size).save(path)
+    model.processor = Mock()
+    model.processor.apply_chat_template.return_value = {
+        "input_ids": [1, 2],
+        "attention_mask": [1, 1],
+        "pixel_values": [torch.ones(3, 4, 8), torch.ones(3, 8, 4)],
+    }
+    model.processor.encode.side_effect = lambda text, add_special_tokens=False: {
+        " yes": [11],
+        " no": [12],
+    }[text]
+    model.model = Mock()
+    logits = torch.zeros(1, 2, 16)
+    logits[0, -1, 11] = 2.0
+    logits[0, -1, 12] = -1.0
+    model.model.return_value = Mock(logits=logits)
+    scores = model.score_choices("<image0> A: <image1>", paths, (" yes", " no"))
+    assert scores["choice_token_ids"] == [11, 12]
+    assert scores["choice_logits"] == [2.0, -1.0]
+    inputs = model.model.call_args.kwargs
+    assert inputs["pixel_values"].shape == (2, 3, 8, 8)

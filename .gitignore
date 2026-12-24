@@ -75,4 +75,9 @@ htmlcov/
 .RData
 .Ruserdata
 .Rproj.user
+
+# Private paper-revision notebook (see .cursor/skills/paper-notebook)
+/revision_notebook.qmd
+/revision_notebook.html
+/revision_notebook_files/
 .positai

@@ -87,11 +87,16 @@ def build_trials(task: str, version: str, max_items: int | None) -> list[dict]:
 
 def cmd_run(args: argparse.Namespace) -> None:
     from levante_bench.runtime.api import load_model
+    from levante_bench.runtime.modeling import resolve_model_config
 
     trials = [t for task in TASKS for t in build_trials(task, args.version, args.max_items)]
     print(f"{len(trials)} trials, {len({t['item_uid'] for t in trials})} items")
     print(trials[0]["prompt"], trials[6]["prompt"], sep="\n")
     model = load_model(args.model, model_overrides={"size": args.size}, device=args.device)
+    # Same answer length as the benchmark; Qwen reasons before it answers.
+    max_new_tokens = resolve_model_config(args.model, {"size": args.size}).get("max_new_tokens", 1024)
+    for t in trials:
+        t["max_new_tokens"] = int(max_new_tokens)
     results = []
     for start in range(0, len(trials), args.batch_size):
         results += model.evaluate_trials_batch(trials[start:start + args.batch_size])

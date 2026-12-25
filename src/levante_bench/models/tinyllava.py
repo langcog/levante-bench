@@ -65,6 +65,9 @@ class TinyLLaVAModel(VLMModel):
     into a labeled 2×2 grid that the model sees as one image.  The prompt
     template's ``<imageN>`` placeholders are replaced with a grid description
     so the model knows which cells correspond to A, B, C, D.
+
+    ``score_choices()`` uses that same chat prompt and reads next-token logits
+    from ``forward()``, so forced-binary yes/no scoring can run.
     """
 
     def __init__(
@@ -275,6 +278,116 @@ class TinyLLaVAModel(VLMModel):
                     **chat_kw,
                 )
         return output
+
+    def score_choices(
+        self,
+        prompt_text: str,
+        image_paths: list[str],
+        choice_texts: tuple[str, str] = ("1", "2"),
+    ) -> dict:
+        """Return next-token logits for two one-token choices.
+
+        TinyLLaVA's ``chat()`` only returns decoded text. This follows the same
+        prompt and image preparation, then reads ``forward()`` logits at the
+        last position. ``FORCE_BINARY_LABEL_SCORING`` uses that for yes/no.
+        """
+        paths = list(image_paths or [])
+        if not paths:
+            paths = [self._get_blank_image_path()]
+        image_path, prompt = self._prepare_inputs(prompt_text, paths)
+        if not image_path:
+            image_path = self._get_blank_image_path()
+
+        choice_ids: list[int] = []
+        for choice in choice_texts:
+            token_ids = self.tokenizer.encode(choice, add_special_tokens=False)
+            if len(token_ids) != 1:
+                raise ValueError(
+                    f"Choice {choice!r} must map to one token; got ids={token_ids}"
+                )
+            choice_ids.append(int(token_ids[0]))
+
+        next_logits, elapsed = self._timed_call(
+            lambda: self._forward_chat_logits(prompt, image_path)
+        )
+        selected = next_logits[:, choice_ids].squeeze(0)
+        probs = torch.softmax(selected, dim=-1)
+        return {
+            "choice_texts": list(choice_texts),
+            "choice_token_ids": choice_ids,
+            "choice_logits": [float(selected[0].item()), float(selected[1].item())],
+            "choice_probs": [float(probs[0].item()), float(probs[1].item())],
+            "generation_time_s": elapsed,
+            "model_name": self.model_name,
+            "num_tokens_generated": 0,
+        }
+
+    def _chat_helpers(self):
+        """Return the checkpoint module that implements ``model.chat()``."""
+        module = sys.modules.get(type(self.model).__module__)
+        required = (
+            "conv_phi_v0",
+            "load_image",
+            "process_images",
+            "tokenizer_image_token",
+            "DEFAULT_IMAGE_TOKEN",
+            "IMAGE_TOKEN_INDEX",
+        )
+        if module is None or any(not hasattr(module, name) for name in required):
+            raise RuntimeError(
+                "TinyLLaVA checkpoint does not expose the chat helpers needed for score_choices()"
+            )
+        return module
+
+    def _chat_forward_inputs(self, prompt: str, image_path: str):
+        """Build the same batch ``chat()`` feeds to ``generate()``."""
+        module = self._chat_helpers()
+        wrapped = module.DEFAULT_IMAGE_TOKEN + "\n" + prompt
+        conv = module.conv_phi_v0.copy()
+        conv.append_message(conv.roles[0], wrapped)
+        conv.append_message(conv.roles[1], None)
+        chat_prompt = conv.get_prompt()
+
+        device = self.model.device
+        image = module.load_image(image_path)
+        image_processor = self.model.vision_tower._image_processor
+        image_tensor = module.process_images(image, image_processor, self.model.config)
+        image_tensor = image_tensor.to(device)
+        input_ids = (
+            module.tokenizer_image_token(
+                chat_prompt,
+                self.tokenizer,
+                module.IMAGE_TOKEN_INDEX,
+                return_tensors="pt",
+            )
+            .unsqueeze(0)
+            .to(device)
+        )
+        return input_ids, image_tensor
+
+    def _forward_chat_logits(self, prompt: str, image_path: str) -> torch.Tensor:
+        """Run one forward pass and return the next-token logit row."""
+
+        def _run() -> torch.Tensor:
+            input_ids, images = self._chat_forward_inputs(prompt, image_path)
+            with torch.inference_mode():
+                output = self.model(
+                    input_ids=input_ids,
+                    images=images,
+                    use_cache=False,
+                    return_dict=True,
+                )
+            return output.logits[:, -1, :].float()
+
+        try:
+            return _run()
+        except RuntimeError as exc:
+            msg = str(exc)
+            if "CUDNN_STATUS_NOT_INITIALIZED" not in msg and "cuDNN" not in msg:
+                raise
+            torch.cuda.empty_cache()
+            with torch.backends.cudnn.flags(enabled=False):
+                return _run()
 
     def _get_blank_image_path(self) -> str:
         """Return a persistent local blank image path for text-only trials."""

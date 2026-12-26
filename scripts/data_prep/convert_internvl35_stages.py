@@ -24,7 +24,7 @@ import torch
 from huggingface_hub import snapshot_download
 from safetensors import safe_open
 from safetensors.torch import save_file
-from transformers import AutoTokenizer
+from transformers import Qwen2TokenizerFast
 
 STAGES = {
     "Final": "",
@@ -73,8 +73,10 @@ def read_shapes(model_dir: Path) -> dict[str, tuple[Path, list[int]]]:
 
 def check_tokenizer(stage_dir: Path, hf_dir: Path) -> None:
     """Every stage token must have the same id in the shared HF tokenizer."""
-    stage = AutoTokenizer.from_pretrained(stage_dir)
-    shared = AutoTokenizer.from_pretrained(hf_dir)
+    # Explicit class: the stage repos have no tokenizer.json, which AutoTokenizer
+    # needs in transformers 5.
+    stage = Qwen2TokenizerFast.from_pretrained(stage_dir)
+    shared = Qwen2TokenizerFast.from_pretrained(hf_dir)
     shared_vocab = shared.get_vocab()
     changed = [t for t, i in stage.get_vocab().items() if shared_vocab.get(t) != i]
     if changed:

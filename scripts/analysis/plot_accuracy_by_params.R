@@ -86,7 +86,7 @@ runs <- models |>
   }) |>
   list_rbind() |>
   # Published models are scored from generated answers, so drop the forced-choice
-  # logit runs (Ministral baselines, TinyLLaVA 2.4B 0001-0010).
+  # logit runs (Ministral baselines).
   filter(!forced) |>
   left_join(models, by = "model") |>
   mutate(task = factor(task, names(TASKS)))

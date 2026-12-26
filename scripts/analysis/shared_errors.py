@@ -103,6 +103,10 @@ def load_models(version_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
         if model in EXCLUDED_MODELS or model.endswith("-tl"):
             continue
         for e in json.loads(path.read_text()).values():
+            # Option-scored answers are not comparable with generated ones, and
+            # runs before f91e441 had the image filename in the prompt.
+            if e.get("parse_method") == "choice_binary_logits_forced":
+                continue
             uid = str(e.get("item_uid", ""))
             task = TASK_PREFIX.get(uid.split("_")[0])
             options, correct = e.get("options"), e.get("correct_label")

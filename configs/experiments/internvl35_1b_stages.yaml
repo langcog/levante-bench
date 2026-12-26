@@ -1,0 +1,26 @@
+# InternVL3.5 1B at each training stage, same prompts and processor throughout.
+# First convert the checkpoints:
+#   .venv/bin/python scripts/data_prep/convert_internvl35_stages.py --size 1B
+# Then run from the repo root with option scoring instead of free text:
+#   FORCE_BINARY_LABEL_SCORING=1 ./run_experiment.sh configs/experiments/internvl35_1b_stages.yaml
+models:
+  - name: internvl35
+    size: 1B-Pretrained
+    hf_name: local_data/internvl35_stages/1B-Pretrained
+  - name: internvl35
+    size: 1B-Instruct
+    hf_name: local_data/internvl35_stages/1B-Instruct
+  - name: internvl35
+    size: 1B-MPO
+    hf_name: local_data/internvl35_stages/1B-MPO
+  - name: internvl35
+    size: 1B-Final
+    hf_name: local_data/internvl35_stages/1B-Final
+tasks: [egma-math, matrix-reasoning, mental-rotation, theory-of-mind, trog, vocab]
+data_root: data
+output_dir: results/internvl35_stages
+version: v1
+device: cuda
+batch_size: 1
+num_runs: 1
+true_random_option_order: false

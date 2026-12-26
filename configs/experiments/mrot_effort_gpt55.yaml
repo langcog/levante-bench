@@ -1,0 +1,25 @@
+# Mental rotation as given, no tools: does more reasoning help GPT-5.5?
+# The large token floor keeps gpt.py from falling back to low effort when a
+# reply runs out of room. Check api_adaptive_retry_used in the response cache.
+# Run once per effort, from the repo root (E = low, then high):
+#   ./run_experiment.sh configs/experiments/mrot_effort_gpt55.yaml \
+#     effort=$E
+
+effort: high
+
+models:
+  - name: gpt55
+    reasoning_effort: ${effort}
+    max_output_tokens_min: 32000
+    max_output_tokens_cap: 32000
+    timeout_s: 900
+
+tasks:
+  - mental-rotation
+
+data_root: data
+output_dir: results/pilots/mrot_effort/${effort}
+version: v1
+device: cpu
+num_runs: 3
+true_random_option_order: true

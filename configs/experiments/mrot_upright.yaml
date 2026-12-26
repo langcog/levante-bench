@@ -1,0 +1,19 @@
+# Mental rotation with the reference turned upright, against the same pictures as given.
+# Build the images first: python scripts/analysis/build_mrot_upright.py
+# Run once per condition, from the repo root (C = upright, then asgiven):
+#   ./run_experiment.sh configs/experiments/mrot_upright.yaml \
+#     data_root=data/mrot_upright/$C output_dir=results/pilots/mrot_upright/$C
+
+models:
+  - name: gpt53
+  - name: gemini3_flash
+
+tasks:
+  - mental-rotation
+
+data_root: data/mrot_upright/upright
+output_dir: results/pilots/mrot_upright/upright
+version: v1
+device: cpu
+num_runs: 3
+true_random_option_order: true

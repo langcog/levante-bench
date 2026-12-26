@@ -226,13 +226,13 @@ class VLMModel:
         score_map: dict[str, float] = {}
         try:
             for i, label in enumerate(option_labels):
-                option_text = option_texts[i] if i < len(option_texts) else ""
-                candidate_prompt = (
-                    f"{base_prompt}\n\n"
-                    f"Candidate label: {label}\n"
-                    f"Candidate text: {option_text}\n"
-                    "Answer:"
-                )
+                candidate_prompt = f"{base_prompt}\n\nCandidate label: {label}\n"
+                # For image options the text is the image filename, which can
+                # name the answer (e.g. "acorn"), so only text options show it.
+                if not option_images:
+                    option_text = option_texts[i] if i < len(option_texts) else ""
+                    candidate_prompt += f"Candidate text: {option_text}\n"
+                candidate_prompt += "Answer:"
                 candidate_images = list(context_images)
                 if option_images:
                     candidate_images.append(option_images[i])

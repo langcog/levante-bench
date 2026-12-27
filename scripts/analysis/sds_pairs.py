@@ -6,8 +6,16 @@ which pairs it has chosen and asked for two that are the same in a different
 way, for as many steps as children get (2, 3 or 4). Each board is repeated with
 the cards in new random orders.
 
+The children's game cannot accept one card twice. `--distinct` gives models the
+same limit: once the first letter is written, it cannot be written again as the
+second. Without it, one card twice counts as wrong. (Asking again instead does
+not work: InternVL3.5 4B and Gemma 4 E4B mostly repeat the same card.)
+
 Run from the repo root:
   python scripts/analysis/sds_pairs.py run --model internvl35 --size 4B
+  python scripts/analysis/sds_pairs.py run --model internvl35 --size 4B --distinct
+  python scripts/analysis/sds_pairs.py run --model internvl35 --size 4B --prompt clear
+  python scripts/analysis/sds_pairs.py run --model internvl35 --size 4B --prompt norepeat
   python scripts/analysis/sds_pairs.py compare
 
 `run` needs a GPU and data/assets, and writes
@@ -21,6 +29,7 @@ from __future__ import annotations
 
 import argparse
 import re
+from functools import partial
 from itertools import combinations
 from pathlib import Path
 
@@ -35,6 +44,10 @@ ANSWER = (
     'Respond only with a JSON object: {"cards": ["<letter>", "<letter>"], "reason": "<short reason>"}. '
     "Use two different letters."
 )
+CLEAR_ANSWER = (
+    'Respond only with a JSON object: {"cards": ["<letter>", "<letter>"], "reason": "<short reason>"}. '
+    "The two letters must be different cards, such as A and C. Never name the same card twice."
+)
 
 
 def bank_boards(version: str = "v1") -> list[tuple[str, ...]]:
@@ -44,8 +57,31 @@ def bank_boards(version: str = "v1") -> list[tuple[str, ...]]:
     return list(dict.fromkeys(tuple(sorted(c.strip() for c in r.split(","))) for r in bank["response_alternatives"]))
 
 
-def make_prompt(n_cards: int, chosen: list[str]) -> str:
+def make_prompt(n_cards: int, chosen: list[str], prompt: str = "default") -> str:
     cards = "; ".join(f"{LETTERS[i]}: <image{i + 1}>" for i in range(n_cards))
+    if prompt == "norepeat":
+        if not chosen:
+            return f"Here are {n_cards} cards. {cards}\nChoose two cards that are the same.\n\n{ANSWER}"
+        return (
+            f"Here are {n_cards} cards. {cards}\nYou already chose: {'; '.join(chosen)}.\n"
+            "Do not choose a pair you already chose. A and B is the same pair as B and A.\n"
+            f"Choose two cards that are the same in a different way.\n\n{ANSWER}"
+        )
+    if prompt == "clear":
+        if not chosen:
+            return (
+                f"Here are {n_cards} cards. {cards}\n"
+                "Pick two different cards that are the same. Name them by letter.\n\n"
+                f"{CLEAR_ANSWER}"
+            )
+        forbidden = "; ".join(chosen)
+        return (
+            f"Here are {n_cards} cards. {cards}\n"
+            f"You already chose these pairs: {forbidden}.\n"
+            "A and B is the same pair as B and A. Do not choose a pair you already chose.\n"
+            "Pick two different cards that are the same in a different way.\n\n"
+            f"{CLEAR_ANSWER}"
+        )
     if not chosen:
         return f"Here are {n_cards} cards. {cards}\nChoose two cards that are the same.\n\n{ANSWER}"
     return (
@@ -64,6 +100,27 @@ def parse_pair(text: str, n_cards: int) -> tuple[int, int] | None:
     return (a, b) if a != b and b < n_cards else None
 
 
+def block_same_card(model) -> None:
+    """Make every later generate() call unable to name one card twice."""
+    import torch
+
+    tokenizer = model.processor.tokenizer
+    starts: dict[str, list[int]] = {x: [] for x in LETTERS}
+    for i in range(len(tokenizer)):
+        text = tokenizer.decode([i]).lstrip(' "\n')
+        if text[:1] in starts and not text[1:2].isalpha():
+            starts[text[0]].append(i)
+
+    def processor(input_ids: torch.Tensor, scores: torch.Tensor) -> torch.Tensor:
+        for row, ids in enumerate(input_ids[:, -12:]):
+            first = re.search(r'\[\s*"?([A-E])"?\s*,\s*"?$', tokenizer.decode(ids))
+            if first:
+                scores[row, starts[first[1]]] = -float("inf")
+        return scores
+
+    model.model.generate = partial(model.model.generate, logits_processor=[processor])
+
+
 def cmd_run(args: argparse.Namespace) -> None:
     from levante_bench.runtime.api import load_model
     from levante_bench.runtime.modeling import resolve_model_config
@@ -76,7 +133,11 @@ def cmd_run(args: argparse.Namespace) -> None:
     overrides = {"size": args.size}
     max_new_tokens = int(resolve_model_config(args.model, overrides).get("max_new_tokens", 1024))
     model = load_model(args.model, model_overrides=overrides, device=args.device)
-    out = OUT_DIR / f"sds_pairs_{args.model}-{args.size}{'_test' if args.max_boards else ''}.csv"
+    if args.distinct:
+        block_same_card(model)
+    extra = (f"-{args.prompt}" if args.prompt != "default" else "") + ("-distinct" if args.distinct else "")
+    tag = f"{args.model}-{args.size}{extra}{'_test' if args.max_boards else ''}"
+    out = OUT_DIR / f"sds_pairs_{tag}.csv"
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(args.seed)
     rows = []
@@ -86,11 +147,12 @@ def cmd_run(args: argparse.Namespace) -> None:
             chosen: list[str] = []
             for step in range(1, STEPS[len(board)] + 1):
                 raw = model.parse_response(model.generate(
-                    make_prompt(len(cards), chosen), [str(images[c]) for c in cards], max_new_tokens,
+                    make_prompt(len(cards), chosen, args.prompt), [str(images[c]) for c in cards], max_new_tokens,
                 ))
                 pair = parse_pair(raw, len(cards))
                 rows.append({
-                    "model": f"{args.model}-{args.size}", "board": "|".join(board), "order": order, "step": step,
+                    "model": f"{args.model}-{args.size}{extra}",
+                    "board": "|".join(board), "order": order, "step": step,
                     "cards": "|".join(cards), "pair": "|".join(sorted(cards[i] for i in pair)) if pair else None,
                     "letters": "".join(LETTERS[i] for i in pair) if pair else None, "raw": raw[-300:],
                 })
@@ -214,6 +276,8 @@ def main() -> None:
     r.add_argument("--orders", type=int, default=10, help="Random card orders per board")
     r.add_argument("--max-boards", type=int, help="For a quick test")
     r.add_argument("--seed", type=int, default=0)
+    r.add_argument("--prompt", choices=("default", "clear", "norepeat"), default="default")
+    r.add_argument("--distinct", action="store_true", help="Block one card twice, as the children's game does")
     r.set_defaults(func=cmd_run)
     c = sub.add_parser("compare")
     c.add_argument("--n-boot", type=int, default=2000)

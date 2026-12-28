@@ -105,7 +105,8 @@ def block_same_card(model) -> None:
     import torch
 
     processor = getattr(model, "processor", None)
-    tokenizer = getattr(processor, "tokenizer", None) or getattr(model, "tokenizer", None) or processor
+    options = (getattr(processor, "tokenizer", None), getattr(model, "tokenizer", None), processor)
+    tokenizer = next(t for t in options if hasattr(t, "__len__"))  # Ministral's inner tokenizer has no length
     starts: dict[str, list[int]] = {x: [] for x in LETTERS}
     for i in range(len(tokenizer)):
         text = tokenizer.decode([i]).lstrip(' "\n')

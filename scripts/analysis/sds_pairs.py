@@ -104,21 +104,22 @@ def block_same_card(model) -> None:
     """Make every later generate() call unable to name one card twice."""
     import torch
 
-    tokenizer = model.processor.tokenizer
+    processor = getattr(model, "processor", None)
+    tokenizer = getattr(processor, "tokenizer", None) or getattr(model, "tokenizer", None) or processor
     starts: dict[str, list[int]] = {x: [] for x in LETTERS}
     for i in range(len(tokenizer)):
         text = tokenizer.decode([i]).lstrip(' "\n')
         if text[:1] in starts and not text[1:2].isalpha():
             starts[text[0]].append(i)
 
-    def processor(input_ids: torch.Tensor, scores: torch.Tensor) -> torch.Tensor:
+    def block(input_ids: torch.Tensor, scores: torch.Tensor) -> torch.Tensor:
         for row, ids in enumerate(input_ids[:, -12:]):
             first = re.search(r'\[\s*"?([A-E])"?\s*,\s*"?$', tokenizer.decode(ids))
             if first:
                 scores[row, starts[first[1]]] = -float("inf")
         return scores
 
-    model.model.generate = partial(model.model.generate, logits_processor=[processor])
+    model.model.generate = partial(model.model.generate, logits_processor=[block])
 
 
 def cmd_run(args: argparse.Namespace) -> None:

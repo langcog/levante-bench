@@ -19,6 +19,7 @@ from levante_bench.models.registry import register
 @register("gemini25_pro")
 @register("gemini3_flash")
 @register("gemini35_flash_lite")
+@register("gemini4_neon")
 class GeminiProModel(VLMModel):
     """Gemini Pro via Google Generative Language REST API."""
 
@@ -34,6 +35,7 @@ class GeminiProModel(VLMModel):
         retry_attempts: int = 4,
         max_output_tokens_cap: int = 2048,
         thinking_budget: int = 128,
+        thinking_level: str | None = None,
     ) -> None:
         super().__init__(model_name=model_name, device=device)
         self.api_key_env = api_key_env
@@ -41,6 +43,8 @@ class GeminiProModel(VLMModel):
         self.retry_attempts = max(1, int(retry_attempts))
         self.max_output_tokens_cap = max(1, int(max_output_tokens_cap))
         self.thinking_budget = max(0, int(thinking_budget))
+        # Gemini 4 models reject thinkingBudget and take a level instead.
+        self.thinking_level = thinking_level
         self.api_key: str | None = None
 
     def load(self) -> None:
@@ -67,9 +71,11 @@ class GeminiProModel(VLMModel):
             "generationConfig": {
                 "temperature": 0.0,
                 "maxOutputTokens": int(max_new_tokens),
-                "thinkingConfig": {
-                    "thinkingBudget": self.thinking_budget,
-                },
+                "thinkingConfig": (
+                    {"thinkingLevel": self.thinking_level}
+                    if self.thinking_level
+                    else {"thinkingBudget": self.thinking_budget}
+                ),
             },
         }
 

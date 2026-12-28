@@ -1,0 +1,9 @@
+name: gemini4_neon
+hf_name: gemini-4-neon
+params_b: 3400.0  # our estimate, for plotting only; not a published size
+use_json_format: true
+retry_attempts: 10
+timeout_s: 300
+max_new_tokens: 8192
+max_output_tokens_cap: 32768
+thinking_level: high  # the model's default; it rejects thinking_budget

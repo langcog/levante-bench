@@ -16,6 +16,7 @@ Run from the repo root:
   python scripts/analysis/sds_pairs.py run --model internvl35 --size 4B --distinct
   python scripts/analysis/sds_pairs.py run --model internvl35 --size 4B --prompt clear
   python scripts/analysis/sds_pairs.py run --model internvl35 --size 4B --prompt norepeat
+  python scripts/analysis/sds_pairs.py run --model ministral --size 8B --distinct --prompt notidentical
   python scripts/analysis/sds_pairs.py compare
 
 `run` needs a GPU and data/assets, and writes
@@ -82,11 +83,12 @@ def make_prompt(n_cards: int, chosen: list[str], prompt: str = "default") -> str
             "Pick two different cards that are the same in a different way.\n\n"
             f"{CLEAR_ANSWER}"
         )
+    note = " The cards do not have to be identical." if prompt == "notidentical" else ""
     if not chosen:
-        return f"Here are {n_cards} cards. {cards}\nChoose two cards that are the same.\n\n{ANSWER}"
+        return f"Here are {n_cards} cards. {cards}\nChoose two cards that are the same.{note}\n\n{ANSWER}"
     return (
         f"Here are {n_cards} cards. {cards}\nYou already chose: {'; '.join(chosen)}.\n"
-        f"Choose two cards that are the same in a different way.\n\n{ANSWER}"
+        f"Choose two cards that are the same in a different way.{note}\n\n{ANSWER}"
     )
 
 
@@ -133,11 +135,17 @@ def cmd_run(args: argparse.Namespace) -> None:
     if args.max_boards:
         boards = boards[:: max(1, len(boards) // args.max_boards)][: args.max_boards]
     overrides = {"size": args.size}
+    if args.thinking_budget is not None:
+        overrides["thinking_budget"] = args.thinking_budget
+    if args.max_new_tokens is not None:
+        overrides["max_new_tokens"] = args.max_new_tokens
     max_new_tokens = int(resolve_model_config(args.model, overrides).get("max_new_tokens", 1024))
     model = load_model(args.model, model_overrides=overrides, device=args.device)
     if args.distinct:
         block_same_card(model)
     extra = (f"-{args.prompt}" if args.prompt != "default" else "") + ("-distinct" if args.distinct else "")
+    extra += f"-think{args.thinking_budget}" if args.thinking_budget is not None else ""
+    extra += f"-max{args.max_new_tokens}" if args.max_new_tokens is not None else ""
     tag = f"{args.model}-{args.size}{extra}{'_test' if args.max_boards else ''}"
     out = OUT_DIR / f"sds_pairs_{tag}.csv"
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -157,6 +165,8 @@ def cmd_run(args: argparse.Namespace) -> None:
                     "board": "|".join(board), "order": order, "step": step,
                     "cards": "|".join(cards), "pair": "|".join(sorted(cards[i] for i in pair)) if pair else None,
                     "letters": "".join(LETTERS[i] for i in pair) if pair else None, "raw": raw[-300:],
+                    # API models only; blank for local models.
+                    "thought_tokens": model.last_usage.get("thoughtsTokenCount", 0) if hasattr(model, "last_usage") else None,
                 })
                 # No valid pair (unreadable, or one card twice) counts as wrong and is not added to the reminder.
                 if pair:
@@ -205,7 +215,7 @@ def pair_r(a: list[np.ndarray], b: list[np.ndarray]) -> float:
 
 
 def cmd_compare(args: argparse.Namespace) -> None:
-    files = [f for f in sorted(OUT_DIR.glob("sds_pairs_*.csv")) if not re.search(r"_(test|accuracy|first|agreement)$", f.stem)]
+    files = [f for f in sorted(OUT_DIR.glob("sds_pairs_*.csv")) if not re.search(r"_(test|accuracy|boards|first|agreement)$", f.stem)]
     if not files:
         raise SystemExit("No results found. Run the 'run' command first.")
     rng = np.random.default_rng(args.seed)
@@ -227,6 +237,10 @@ def cmd_compare(args: argparse.Namespace) -> None:
     accuracy = d.groupby(["who", "n_cards", "step"]).agg(
         answers=("right", "size"), right=("right", "mean"), repeated=("repeat", "mean"),
         no_pair=("pair", lambda s: (s.map(len) == 0).mean()),
+    ).reset_index()
+
+    by_board = d.assign(board=d["board"].map("|".join)).groupby(["who", "board", "step"]).agg(
+        answers=("right", "size"), right=("right", "mean"), repeated=("repeat", "mean"),
     ).reset_index()
 
     first = d[(d["step"] == 1) & (d["shared"].map(len) == 1)].copy()
@@ -260,7 +274,7 @@ def cmd_compare(args: argparse.Namespace) -> None:
         })
     agreement = pd.DataFrame(rows)
 
-    for name, table in [("accuracy", accuracy), ("first", first_table), ("agreement", agreement)]:
+    for name, table in [("accuracy", accuracy), ("boards", by_board), ("first", first_table), ("agreement", agreement)]:
         table.to_csv(OUT_DIR / f"sds_pairs_{name}.csv", index=False)
     print("Right at each step\n", accuracy.pivot_table(index=["n_cards", "step"], columns="who", values="right").round(2).to_string())
     print("\nFeature matched on first, when on offer\n", first_table.pivot(index="feature", columns="who", values="chosen_first").reindex(FEATURES).round(2).to_string())
@@ -278,8 +292,10 @@ def main() -> None:
     r.add_argument("--orders", type=int, default=10, help="Random card orders per board")
     r.add_argument("--max-boards", type=int, help="For a quick test")
     r.add_argument("--seed", type=int, default=0)
-    r.add_argument("--prompt", choices=("default", "clear", "norepeat"), default="default")
+    r.add_argument("--prompt", choices=("default", "clear", "norepeat", "notidentical"), default="default")
     r.add_argument("--distinct", action="store_true", help="Block one card twice, as the children's game does")
+    r.add_argument("--thinking-budget", type=int, help="Override the model config; added to the file name")
+    r.add_argument("--max-new-tokens", type=int, help="Override the model config; added to the file name")
     r.set_defaults(func=cmd_run)
     c = sub.add_parser("compare")
     c.add_argument("--n-boot", type=int, default=2000)

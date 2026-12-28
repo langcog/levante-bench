@@ -18,6 +18,7 @@ from levante_bench.models.registry import register
 @register("gemini20_flash")
 @register("gemini25_pro")
 @register("gemini3_flash")
+@register("gemini35_flash_lite")
 class GeminiProModel(VLMModel):
     """Gemini Pro via Google Generative Language REST API."""
 
@@ -103,6 +104,7 @@ class GeminiProModel(VLMModel):
                     f"Gemini API error {response.status_code}: {response.text[:500]}"
                 )
             data = response.json()
+            self.last_usage = data.get("usageMetadata") or {}
             candidates = data.get("candidates") or []
             if not candidates:
                 raise RuntimeError(f"Gemini returned no candidates: {data}")

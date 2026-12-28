@@ -1,0 +1,7 @@
+name: gemini35_flash_lite
+hf_name: gemini-3.5-flash-lite
+params_b: 250.0  # our estimate, for plotting only; Google has not published a size
+use_json_format: true
+retry_attempts: 4
+max_output_tokens_cap: 4096
+thinking_budget: 128  # the model uses no thinking tokens at 128 or 512; 2048 turns thinking on

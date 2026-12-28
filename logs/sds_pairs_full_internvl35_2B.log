@@ -1,0 +1,36 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[OpenGVLab/InternVL3_5-2B-HF] attn_implementation='flash_attention_2' unavailable; falling back to 'sdpa' (ImportError: FlashAttention2 has been toggled on, but it cannot be used due to the following error: the package for FlashAttention2 doesn't seem to be installed.)
+Loading weights:   0%|          | 0/753 [00:00<?, ?it/s]Loading weights:   1%|          | 7/753 [00:00<00:12, 59.49it/s]Loading weights:   4%|▍         | 32/753 [00:00<00:04, 152.80it/s]Loading weights:   6%|▋         | 48/753 [00:00<00:06, 100.82it/s]Loading weights:   8%|▊         | 63/753 [00:00<00:06, 100.48it/s]Loading weights:  10%|▉         | 74/753 [00:00<00:09, 71.68it/s] Loading weights:  12%|█▏        | 87/753 [00:01<00:09, 70.45it/s]Loading weights:  13%|█▎        | 95/753 [00:02<00:24, 26.34it/s]Loading weights:  13%|█▎        | 101/753 [00:02<00:25, 25.44it/s]Loading weights:  14%|█▍        | 106/753 [00:02<00:28, 22.68it/s]Loading weights:  15%|█▍        | 110/753 [00:02<00:27, 23.61it/s]Loading weights:  15%|█▌        | 114/753 [00:02<00:26, 24.17it/s]Loading weights:  18%|█▊        | 134/753 [00:03<00:14, 41.76it/s]Loading weights:  18%|█▊        | 139/753 [00:03<00:16, 37.88it/s]Loading weights:  21%|██▏       | 161/753 [00:03<00:09, 64.61it/s]Loading weights:  24%|██▎       | 177/753 [00:03<00:07, 81.62it/s]Loading weights:  25%|██▍       | 188/753 [00:03<00:06, 82.03it/s]Loading weights:  30%|███       | 228/753 [00:03<00:03, 146.36it/s]Loading weights:  34%|███▍      | 255/753 [00:03<00:02, 171.10it/s]Loading weights:  37%|███▋      | 275/753 [00:04<00:04, 103.81it/s]Loading weights:  39%|███▊      | 291/753 [00:04<00:04, 97.27it/s] Loading weights:  41%|████      | 305/753 [00:04<00:04, 90.79it/s]Loading weights:  42%|████▏     | 317/753 [00:04<00:04, 94.31it/s]Loading weights:  44%|████▍     | 334/753 [00:04<00:03, 108.59it/s]Loading weights:  48%|████▊     | 359/753 [00:05<00:02, 137.90it/s]Loading weights:  53%|█████▎    | 398/753 [00:05<00:01, 194.80it/s]Loading weights:  57%|█████▋    | 432/753 [00:05<00:01, 220.94it/s]Loading weights:  61%|██████    | 457/753 [00:05<00:01, 226.31it/s]Loading weights:  65%|██████▌   | 490/753 [00:05<00:01, 250.34it/s]Loading weights:  70%|███████   | 529/753 [00:05<00:00, 270.12it/s]Loading weights:  74%|███████▍  | 557/753 [00:05<00:00, 230.78it/s]Loading weights:  80%|████████  | 604/753 [00:05<00:00, 283.21it/s]Loading weights:  84%|████████▍ | 635/753 [00:05<00:00, 285.19it/s]Loading weights:  89%|████████▊ | 667/753 [00:06<00:00, 286.32it/s]Loading weights:  93%|█████████▎| 704/753 [00:06<00:00, 287.16it/s]Loading weights: 100%|██████████| 753/753 [00:06<00:00, 119.57it/s]
+[transformers] The tied weights mapping and config for this model specifies to tie model.language_model.embed_tokens.weight to lm_head.weight, but both are present in the checkpoints with different values, so we will NOT tie them. You should update the config with `tie_word_embeddings=False` to silence this warning.
+board 1/30
+board 2/30
+board 3/30
+board 4/30
+board 5/30
+board 6/30
+board 7/30
+board 8/30
+board 9/30
+board 10/30
+board 11/30
+board 12/30
+board 13/30
+board 14/30
+board 15/30
+board 16/30
+board 17/30
+board 18/30
+board 19/30
+board 20/30
+board 21/30
+board 22/30
+board 23/30
+board 24/30
+board 25/30
+board 26/30
+board 27/30
+board 28/30
+board 29/30
+board 30/30
+answers with two different cards: 100% of 900
+wrote /home/djc/levante/levante-bench/results/analysis/sds_pairs_internvl35-2B-distinct.csv

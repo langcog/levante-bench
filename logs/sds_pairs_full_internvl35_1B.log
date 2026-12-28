@@ -1,0 +1,36 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[OpenGVLab/InternVL3_5-1B-HF] attn_implementation='flash_attention_2' unavailable; falling back to 'sdpa' (ImportError: FlashAttention2 has been toggled on, but it cannot be used due to the following error: the package for FlashAttention2 doesn't seem to be installed.)
+Loading weights:   0%|          | 0/753 [00:00<?, ?it/s]Loading weights:   2%|▏         | 12/753 [00:00<00:09, 77.90it/s]Loading weights:   3%|▎         | 20/753 [00:00<00:17, 41.71it/s]Loading weights:   3%|▎         | 25/753 [00:00<00:20, 34.99it/s]Loading weights:   4%|▍         | 29/753 [00:00<00:27, 26.39it/s]Loading weights:   4%|▍         | 32/753 [00:01<00:27, 25.84it/s]Loading weights:   8%|▊         | 60/753 [00:01<00:09, 76.74it/s]Loading weights:  11%|█         | 83/753 [00:01<00:06, 95.96it/s]Loading weights:  13%|█▎        | 95/753 [00:01<00:07, 83.56it/s]Loading weights:  15%|█▌        | 116/753 [00:01<00:06, 104.35it/s]Loading weights:  19%|█▉        | 146/753 [00:01<00:04, 145.88it/s]Loading weights:  22%|██▏       | 168/753 [00:01<00:03, 162.86it/s]Loading weights:  25%|██▍       | 187/753 [00:01<00:03, 153.48it/s]Loading weights:  27%|██▋       | 204/753 [00:02<00:04, 119.96it/s]Loading weights:  30%|███       | 228/753 [00:02<00:03, 143.29it/s]Loading weights:  33%|███▎      | 245/753 [00:02<00:03, 129.50it/s]Loading weights:  35%|███▍      | 260/753 [00:02<00:04, 112.65it/s]Loading weights:  39%|███▉      | 293/753 [00:02<00:03, 144.31it/s]Loading weights:  41%|████      | 309/753 [00:03<00:03, 119.63it/s]Loading weights: 100%|██████████| 753/753 [00:03<00:00, 248.70it/s]
+[transformers] The tied weights mapping and config for this model specifies to tie model.language_model.embed_tokens.weight to lm_head.weight, but both are present in the checkpoints with different values, so we will NOT tie them. You should update the config with `tie_word_embeddings=False` to silence this warning.
+board 1/30
+board 2/30
+board 3/30
+board 4/30
+board 5/30
+board 6/30
+board 7/30
+board 8/30
+board 9/30
+board 10/30
+board 11/30
+board 12/30
+board 13/30
+board 14/30
+board 15/30
+board 16/30
+board 17/30
+board 18/30
+board 19/30
+board 20/30
+board 21/30
+board 22/30
+board 23/30
+board 24/30
+board 25/30
+board 26/30
+board 27/30
+board 28/30
+board 29/30
+board 30/30
+answers with two different cards: 92% of 900
+wrote /home/djc/levante/levante-bench/results/analysis/sds_pairs_internvl35-1B-distinct.csv

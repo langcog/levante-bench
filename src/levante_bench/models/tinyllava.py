@@ -157,13 +157,16 @@ class TinyLLaVAModel(VLMModel):
         fails, and the output head stays randomly initialized. Calling
         ``tie_weights`` again is not enough when the checkpoint leaves the
         head untied, so the head is pointed at the token embeddings directly.
+
+        Models that do not share the two (Phi-2, 3.1B) have their own trained
+        head, which must be left alone.
         """
         language_model = getattr(self.model, "language_model", None)
         if language_model is None:
             return
         config = getattr(language_model, "config", None)
-        if config is not None and hasattr(config, "tie_word_embeddings"):
-            config.tie_word_embeddings = True
+        if not getattr(config, "tie_word_embeddings", False):
+            return
         if hasattr(language_model, "tie_weights"):
             try:
                 language_model.tie_weights()

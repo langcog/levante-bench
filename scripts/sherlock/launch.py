@@ -66,6 +66,12 @@ SDS_PAIR_EXPERIMENTS = {
     "sherlock_sds_gemma4_31b.yaml",
     "sherlock_sds_gemma4_31b_notidentical.yaml",
     "sherlock_sds_qwen35_27b_think2048.yaml",
+    "sherlock_sds_gemma4_26b.yaml",
+    "sherlock_sds_internvl35_8b.yaml",
+    "sherlock_sds_internvl35_14b.yaml",
+    "sherlock_sds_internvl35_38b.yaml",
+    "sherlock_sds_ministral_14b.yaml",
+    "sherlock_sds_molmo2_7b.yaml",
 }
 LARGE_EXPERIMENTS.update(SDS_PAIR_EXPERIMENTS)
 SDS_PAIR_INPUTS = (
@@ -410,6 +416,12 @@ def main():
         minutes = 60 if a.experiment.endswith("_notidentical.yaml") else 360
         if a.experiment.endswith("_think2048.yaml"):
             # Ten boards, about three times slower per answer than the 512 budget.
+            minutes = 180
+        elif a.experiment in SDS_PAIR_EXPERIMENTS and a.experiment not in {
+            "sherlock_sds_qwen35_27b.yaml",
+            "sherlock_sds_gemma4_31b.yaml",
+        }:
+            # Two card orders: Gemma 4 31B took 44 minutes for ten.
             minutes = 180
     opts = ["sbatch", "--parsable", "--job-name=lb-" + a.action, f"--time={minutes}"]
     if a.split_runs:

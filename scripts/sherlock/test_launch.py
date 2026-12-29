@@ -258,6 +258,23 @@ class TestClient(unittest.TestCase):
             self.assertIn("--time=360", preview)
             self.assertIn("--mem=96G", preview)
             self.assertIn("GPU_MEM:80GB|GPU_MEM:141GB", preview)
+        for name in (
+            "sherlock_sds_qwen35_27b.yaml",
+            "sherlock_sds_gemma4_31b.yaml",
+        ):
+            with self.assertRaises(SystemExit):
+                self.call("eval", "--experiment", name, *common, "--profile", "48gb")
+            preview = self.call(
+                "eval", "--experiment", name, *common, "--profile", "80gb"
+            )
+            self.assertIn("--time=360", preview)
+            self.assertIn("--mem=96G", preview)
+            self.assertIn("GPU_MEM:80GB|GPU_MEM:141GB", preview)
+            self.assertIn("scripts/analysis/sds_pairs.py", preview)
+            self.assertIn(
+                "v1/corpus/same-different-selection/same-different-selection-item-bank.csv",
+                preview,
+            )
 
     def test_ministral_setup_and_pilot(self):
         self.call("setup", "--ministral", "--submit")

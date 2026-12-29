@@ -61,6 +61,17 @@ TASK_MINUTES = {
 }
 LARGE_EXPERIMENTS.update(TASK_MINUTES)
 LARGE_EXPERIMENTS.add("sherlock_gemma4_26b.yaml")
+SDS_PAIR_EXPERIMENTS = {
+    "sherlock_sds_qwen35_27b.yaml",
+    "sherlock_sds_gemma4_31b.yaml",
+    "sherlock_sds_gemma4_31b_notidentical.yaml",
+    "sherlock_sds_qwen35_27b_think2048.yaml",
+}
+LARGE_EXPERIMENTS.update(SDS_PAIR_EXPERIMENTS)
+SDS_PAIR_INPUTS = (
+    "scripts/analysis/sds_pairs.py",
+    "scripts/analysis/sds_children.py",
+)
 # 9B fits an A40, so these limits stay out of LARGE_EXPERIMENTS.
 QWEN9B_MINUTES = {
     f"sherlock_qwen35_9b_{lang}_{task}.yaml": minutes
@@ -123,6 +134,8 @@ def source_files():
         "src",
         "configs",
         "scripts/sherlock",
+        "scripts/analysis/sds_pairs.py",
+        "scripts/analysis/sds_children.py",
         "requirements-ministral.txt",
         "pyproject.toml",
         "uv.lock",
@@ -326,6 +339,11 @@ def main():
                          "configs/models/ministral.yaml"):
             if required not in files:
                 parser.error(f"Missing tracked input: {required}")
+    sds_pairs = a.action == "eval" and a.experiment in SDS_PAIR_EXPERIMENTS
+    if sds_pairs:
+        for required in SDS_PAIR_INPUTS:
+            if required not in files:
+                parser.error(f"Missing tracked input: {required}")
     data = {}
     if a.action in ("pilot", "eval"):
         if not re.fullmatch(r"[A-Za-z0-9][\w.-]*", a.version or ""):
@@ -339,6 +357,15 @@ def main():
                     and "/same-different-selection/" not in name
                 )
             }
+        if sds_pairs:
+            corpus = (
+                f"{a.version}/corpus/same-different-selection/"
+                "same-different-selection-item-bank.csv"
+            )
+            path = base / corpus
+            if path.resolve() != path or not path.is_file() or path.is_symlink():
+                raise SystemExit(f"Need a real SDS item bank: {corpus}")
+            data[corpus] = digest(path)
         if a.pilot_size in ministral_pilots:
             from levante_bench.config import get_task_def
             from levante_bench.tasks.vocab import VocabDataset
@@ -378,6 +405,12 @@ def main():
         and (a.experiment or "").endswith("_egma-math.yaml")
     ):
         minutes = 60
+    if a.action == "eval" and a.experiment in SDS_PAIR_EXPERIMENTS:
+        # Two card orders with short answers take minutes, not hours.
+        minutes = 60 if a.experiment.endswith("_notidentical.yaml") else 360
+        if a.experiment.endswith("_think2048.yaml"):
+            # Ten boards, about three times slower per answer than the 512 budget.
+            minutes = 180
     opts = ["sbatch", "--parsable", "--job-name=lb-" + a.action, f"--time={minutes}"]
     if a.split_runs:
         opts.append("--array=1-10")

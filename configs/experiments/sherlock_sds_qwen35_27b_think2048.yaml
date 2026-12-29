@@ -1,0 +1,15 @@
+# Short test: same-and-different pair matching for Qwen3.5 27B with a 2048-token
+# thinking budget and 2560 new tokens. Ten boards, two card orders, distinct pairs.
+sds_pairs: true
+models:
+  - name: qwen35
+    size: 27B
+    dtype: bfloat16
+    attn_implementation: sdpa
+    max_new_tokens: 2560
+    thinking_budget: 2048
+tasks: [same-different-selection]
+distinct: true
+orders: 2
+max_boards: 10
+seed: 0

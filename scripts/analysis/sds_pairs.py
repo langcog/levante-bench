@@ -139,6 +139,10 @@ def cmd_run(args: argparse.Namespace) -> None:
         overrides["thinking_budget"] = args.thinking_budget
     if args.max_new_tokens is not None:
         overrides["max_new_tokens"] = args.max_new_tokens
+    if getattr(args, "dtype", None):
+        overrides["dtype"] = args.dtype
+    if getattr(args, "attn_implementation", None):
+        overrides["attn_implementation"] = args.attn_implementation
     max_new_tokens = int(resolve_model_config(args.model, overrides).get("max_new_tokens", 1024))
     model = load_model(args.model, model_overrides=overrides, device=args.device)
     if args.distinct:
@@ -147,8 +151,8 @@ def cmd_run(args: argparse.Namespace) -> None:
     extra += f"-think{args.thinking_budget}" if args.thinking_budget is not None else ""
     extra += f"-max{args.max_new_tokens}" if args.max_new_tokens is not None else ""
     tag = f"{args.model}-{args.size}{extra}{'_test' if args.max_boards else ''}"
-    out = OUT_DIR / f"sds_pairs_{tag}.csv"
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    out = Path(args.output) if getattr(args, "output", None) else OUT_DIR / f"sds_pairs_{tag}.csv"
+    out.parent.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(args.seed)
     rows = []
     for n, board in enumerate(boards, 1):
@@ -289,13 +293,16 @@ def main() -> None:
     r.add_argument("--size", required=True)
     r.add_argument("--version", default="v1")
     r.add_argument("--device", default="auto")
-    r.add_argument("--orders", type=int, default=10, help="Random card orders per board")
+    r.add_argument("--orders", type=int, default=2, help="Random card orders per board (10 in runs up to 2026-12-28)")
     r.add_argument("--max-boards", type=int, help="For a quick test")
     r.add_argument("--seed", type=int, default=0)
     r.add_argument("--prompt", choices=("default", "clear", "norepeat", "notidentical"), default="default")
     r.add_argument("--distinct", action="store_true", help="Block one card twice, as the children's game does")
     r.add_argument("--thinking-budget", type=int, help="Override the model config; added to the file name")
     r.add_argument("--max-new-tokens", type=int, help="Override the model config; added to the file name")
+    r.add_argument("--dtype", help="Override the model config dtype")
+    r.add_argument("--attn-implementation", dest="attn_implementation", help="Override attention implementation")
+    r.add_argument("--output", type=Path, help="Write this CSV instead of the default analysis path")
     r.set_defaults(func=cmd_run)
     c = sub.add_parser("compare")
     c.add_argument("--n-boot", type=int, default=2000)

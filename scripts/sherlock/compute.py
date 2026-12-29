@@ -111,6 +111,44 @@ def main(action, output, version, experiment):
             "device": "cuda",
         }
     )
+    if cfg.get("sds_pairs"):
+        if len(cfg.models) != 1:
+            raise ValueError("SDS pair matching runs one model per job")
+        model_cfg = cfg.models[0]
+        sys.path.insert(0, str(Path("scripts/analysis").resolve()))
+        import argparse
+        import sds_pairs
+
+        csv_path = out / "sds_pairs.csv"
+        sds_pairs.cmd_run(
+            argparse.Namespace(
+                model=str(model_cfg["name"]),
+                size=str(model_cfg["size"]),
+                version=version,
+                device="cuda",
+                orders=int(cfg.get("orders", 10)),
+                max_boards=int(cfg["max_boards"]) if cfg.get("max_boards") else None,
+                seed=int(cfg.get("seed", 0)),
+                prompt=str(cfg.get("prompt", "default")),
+                distinct=bool(cfg.get("distinct", True)),
+                thinking_budget=model_cfg.get("thinking_budget"),
+                max_new_tokens=model_cfg.get("max_new_tokens"),
+                dtype=model_cfg.get("dtype"),
+                attn_implementation=model_cfg.get("attn_implementation"),
+                output=csv_path,
+            )
+        )
+        OmegaConf.save(cfg, out / "experiment.yaml", resolve=True)
+        with csv_path.open() as handle:
+            answers = sum(1 for _ in csv.DictReader(handle))
+        boards = sds_pairs.bank_boards(version)
+        if cfg.get("max_boards"):
+            n = int(cfg["max_boards"])
+            boards = boards[:: max(1, len(boards) // n)][:n]
+        expected = sum(sds_pairs.STEPS[len(b)] for b in boards) * int(cfg.get("orders", 10))
+        if answers != expected:
+            raise RuntimeError(f"Expected {expected} SDS answers, got {answers}")
+        return
     ministral_eval = experiment == "ministral.yaml" or (
         experiment.startswith("ministral_") and experiment.endswith(".yaml")
     )

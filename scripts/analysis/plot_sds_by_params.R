@@ -17,7 +17,8 @@ COLOURS <- c(
   "InternVL 3.5" = "#19bcbf",
   "Gemma 4" = "#2e65f0",
   "Ministral 3" = "#e8601c",
-  "Gemini 3.5 Flash Lite" = "#a62ef0"
+  "Gemini 3.5 Flash Lite" = "#a62ef0",
+  "Gemini 4 Neon" = "#712ef0"
 )
 
 # Ministral is not in the model_info sheet yet; sizes are the nominal ones.
@@ -28,7 +29,10 @@ sizes <- googlesheets4::read_sheet(
   filter(!str_detect(model, "^ministral")) |>
   select(model, model_class, n_params) |>
   bind_rows(tibble(model = c("ministral-3B", "ministral-8B"),
-                   model_class = "Ministral 3", n_params = c("3B", "8B"))) |>
+                   model_class = "Ministral 3", n_params = c("3B", "8B")),
+            # Our estimate, not a published size.
+            tibble(model = "gemini4_neon-high", model_class = "Gemini 4 Neon",
+                   n_params = str_c(yaml::read_yaml(here("configs", "models", "gemini4_neon.yaml"))$params_b, "B"))) |>
   mutate(n_params_num = as.numeric(str_sub(n_params, 1, -2)) *
            c(M = 1e6, B = 1e9, T = 1e12)[str_sub(n_params, -1)])
 
@@ -72,8 +76,8 @@ p <- ggplot(by_model, aes(log10(n_params_num), accuracy)) +
   geom_linerange(aes(ymin = lower, ymax = upper, col = model_class)) +
   geom_point(aes(col = model_class), size = 1.3) +
   facet_wrap(~ panel, labeller = as_labeller(PANELS)) +
-  # Figure 2's x-axis range and panel shape.
-  coord_cartesian(xlim = c(8.4, 12.3), ylim = c(0, 1)) +
+  # Figure 2's panel shape and x-axis range, a little wider on the right for Gemini 4 Neon.
+  coord_cartesian(xlim = c(8.4, 12.55), ylim = c(0, 1)) +
   scale_colour_manual(values = COLOURS, limits = names(COLOURS)) +
   labs(x = "Log parameters", y = "Accuracy", col = "Model class") +
   theme_bw() +

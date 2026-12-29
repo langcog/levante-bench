@@ -305,6 +305,14 @@ def run_eval(cfg: DictConfig) -> dict[str, Path]:
                 "true_random_option_order": true_random_option_order,
                 "run_seed": run_seed,
                 "tasks": [str(t) for t in cfg.tasks],
+                # Settings actually used, after model defaults and overrides.
+                "max_new_tokens": int(model_cfg.get("max_new_tokens", 64)),
+                "thinking_budget": int(getattr(model, "thinking_budget", 0)),
+                "use_json_format": bool(getattr(model, "use_json_format", True)),
+                "dtype": model_cfg.get("dtype"),
+                "attn_implementation": getattr(
+                    model, "attn_implementation", model_cfg.get("attn_implementation")
+                ),
             }
             (model_dir / "metadata.json").write_text(
                 json.dumps(metadata, indent=2, sort_keys=True),

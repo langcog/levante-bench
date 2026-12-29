@@ -71,9 +71,6 @@ class Qwen35Model(VLMModel):
             ).to(self.device)
         self.model.eval()
 
-    # Token IDs for thinking budget control (Qwen3 family)
-    THINK_END_TOKEN_ID = 151668   # </think>
-    IM_END_TOKEN_ID = 151645      # <|im_end|>
     EARLY_STOP_SUFFIX = (
         "\n\nConsidering the limited time by the user, "
         "I have to give the solution based on the thinking directly now."
@@ -134,7 +131,15 @@ class Qwen35Model(VLMModel):
         thinking_budget: int,
         max_new_tokens: int,
     ) -> str:
-        """Two-pass generation: capped thinking + answer."""
+        """Two-pass generation: capped thinking + answer. Returns only the answer.
+
+        Before 2026-12-28 this used Qwen3 token ids, which Qwen3.5 does not share,
+        so it always ran the second pass, and it ran that pass without the images.
+        """
+        tokenizer = self.processor.tokenizer
+        think_end = tokenizer.convert_tokens_to_ids("</think>")
+        eos = self.model.generation_config.eos_token_id
+        end_ids = {tokenizer.eos_token_id, *(eos if isinstance(eos, list) else [eos])}
         with torch.no_grad():
             output_ids = run_with_cudnn_retry(
                 lambda: self.model.generate(
@@ -144,43 +149,45 @@ class Qwen35Model(VLMModel):
 
         new_ids = output_ids[0, input_len:].tolist()
 
-        # If thinking already finished or generation completed, return as-is
-        if (self.THINK_END_TOKEN_ID in new_ids
-                or self.IM_END_TOKEN_ID in new_ids):
-            return self.processor.decode(
-                output_ids[0, input_len:], skip_special_tokens=True
-            )
+        closed = think_end in new_ids
+        # Equal to the budget when thinking was cut off.
+        self.last_usage = {
+            "thoughtsTokenCount": new_ids.index(think_end) if closed else len(new_ids)
+        }
 
-        # Thinking didn't finish — append early-stop suffix and generate again
-        suffix_ids = self.processor.tokenizer.encode(
-            self.EARLY_STOP_SUFFIX, add_special_tokens=False,
-            return_tensors="pt",
-        ).to(output_ids.device)
-        extended = torch.cat([output_ids, suffix_ids], dim=-1)
-        attn_mask = torch.ones_like(extended, dtype=torch.long)
+        if new_ids[-1] not in end_ids:
+            # Out of budget: close the thinking if it is still open, then go on.
+            extended = output_ids
+            if not closed:
+                suffix_ids = tokenizer.encode(
+                    self.EARLY_STOP_SUFFIX, add_special_tokens=False,
+                    return_tensors="pt",
+                ).to(output_ids.device)
+                extended = torch.cat([output_ids, suffix_ids], dim=-1)
+            added = extended.shape[-1] - input_len
 
-        remaining = max_new_tokens - len(new_ids) - suffix_ids.shape[-1]
-        if remaining <= 0:
-            remaining = 64
+            # Keep the images. Other per-token inputs need to cover the new text.
+            second = dict(inputs)
+            for key, value in inputs.items():
+                if value.shape == inputs["input_ids"].shape:
+                    second[key] = torch.cat([value, value.new_zeros(1, added)], dim=-1)
+            second["input_ids"] = extended
+            second["attention_mask"] = torch.ones_like(extended)
 
-        with torch.no_grad():
-            final_ids = run_with_cudnn_retry(
-                lambda: self.model.generate(
-                    input_ids=extended,
-                    attention_mask=attn_mask,
-                    do_sample=False,
-                    max_new_tokens=remaining,
+            remaining = max_new_tokens - added
+            if remaining <= 0:
+                remaining = 64
+            with torch.no_grad():
+                output_ids = run_with_cudnn_retry(
+                    lambda: self.model.generate(
+                        **second, do_sample=False, max_new_tokens=remaining
+                    )
                 )
-            )
+            new_ids = output_ids[0, input_len:].tolist()
 
-        all_new = final_ids[0, input_len:].tolist()
-        # Find </think> and return only the content after it
-        try:
-            idx = len(all_new) - all_new[::-1].index(self.THINK_END_TOKEN_ID)
-        except ValueError:
-            idx = 0
+        start = new_ids.index(think_end) + 1 if think_end in new_ids else 0
         return self.processor.decode(
-            all_new[idx:], skip_special_tokens=True
+            new_ids[start:], skip_special_tokens=True
         ).strip()
 
     def evaluate_trials_batch(self, trials: list[dict]) -> list[dict]:

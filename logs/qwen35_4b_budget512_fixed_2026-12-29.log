@@ -1,0 +1,388 @@
+[Qwen/Qwen3.5-4B] attn_implementation='flash_attention_2' unavailable; falling back to 'sdpa' (ImportError: FlashAttention2 has been toggled on, but it cannot be used due to the following error: the package for FlashAttention2 doesn't seem to be installed.)
+[transformers] The fast path is not available because one of the required library is not installed. Falling back to torch implementation. To install follow https://github.com/fla-org/flash-linear-attention#installation and https://github.com/Dao-AILab/causal-conv1d
+Loading weights:   0%|          | 0/723 [00:00<?, ?it/s]Loading weights:   1%|          | 8/723 [00:00<00:16, 42.06it/s]Loading weights:   2%|▏         | 13/723 [00:00<00:32, 22.14it/s]Loading weights:   2%|▏         | 16/723 [00:00<00:32, 21.54it/s]Loading weights:   5%|▍         | 36/723 [00:00<00:11, 60.16it/s]Loading weights:   6%|▌         | 45/723 [00:01<00:19, 34.21it/s]Loading weights:   7%|▋         | 54/723 [00:01<00:18, 35.80it/s]Loading weights:   8%|▊         | 60/723 [00:01<00:21, 31.24it/s]Loading weights:   9%|▉         | 68/723 [00:01<00:17, 37.97it/s]Loading weights:  10%|█         | 74/723 [00:02<00:20, 31.88it/s]Loading weights:  11%|█         | 79/723 [00:02<00:22, 28.44it/s]Loading weights:  11%|█▏        | 83/723 [00:02<00:24, 26.04it/s]Loading weights:  13%|█▎        | 91/723 [00:02<00:24, 25.39it/s]Loading weights:  16%|█▌        | 114/723 [00:03<00:13, 44.97it/s]Loading weights:  16%|█▋        | 119/723 [00:03<00:15, 39.08it/s]Loading weights:  22%|██▏       | 157/723 [00:03<00:07, 79.71it/s]Loading weights:  23%|██▎       | 166/723 [00:03<00:07, 71.74it/s]Loading weights:  24%|██▍       | 174/723 [00:04<00:08, 62.29it/s]Loading weights:  25%|██▌       | 181/723 [00:04<00:11, 47.26it/s]Loading weights:  26%|██▌       | 187/723 [00:04<00:12, 43.26it/s]Loading weights:  27%|██▋       | 192/723 [00:04<00:13, 40.40it/s]Loading weights:  27%|██▋       | 197/723 [00:04<00:13, 37.79it/s]Loading weights:  28%|██▊       | 206/723 [00:04<00:11, 43.90it/s]Loading weights:  29%|██▉       | 211/723 [00:05<00:12, 40.12it/s]Loading weights:  32%|███▏      | 232/723 [00:05<00:07, 61.93it/s]Loading weights:  33%|███▎      | 239/723 [00:05<00:09, 48.66it/s]Loading weights:  34%|███▍      | 248/723 [00:05<00:08, 55.03it/s]Loading weights:  38%|███▊      | 277/723 [00:05<00:04, 91.15it/s]Loading weights:  40%|███▉      | 288/723 [00:06<00:05, 83.56it/s]Loading weights:  41%|████      | 298/723 [00:06<00:05, 83.59it/s]Loading weights:  42%|████▏     | 307/723 [00:06<00:05, 80.70it/s]Loading weights:  44%|████▎     | 316/723 [00:06<00:05, 70.79it/s]Loading weights:  49%|████▊     | 352/723 [00:06<00:02, 133.31it/s]Loading weights:  53%|█████▎    | 380/723 [00:06<00:02, 137.15it/s]Loading weights:  56%|█████▋    | 407/723 [00:06<00:01, 160.20it/s]Loading weights:  59%|█████▉    | 425/723 [00:07<00:02, 143.55it/s]Loading weights: 100%|██████████| 723/723 [00:07<00:00, 101.71it/s]
+  egma-math:   0%|          | 0/179 [00:00<?, ?batch/s][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:   1%|          | 1/179 [00:45<2:15:12, 45.57s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:   1%|          | 2/179 [01:14<1:46:06, 35.97s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:   2%|▏         | 3/179 [02:00<1:58:04, 40.25s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:   2%|▏         | 4/179 [02:37<1:53:47, 39.01s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:   3%|▎         | 5/179 [03:21<1:59:02, 41.05s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:   3%|▎         | 6/179 [04:01<1:56:36, 40.44s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:   4%|▍         | 7/179 [04:45<1:59:18, 41.62s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:   4%|▍         | 8/179 [05:29<2:01:04, 42.48s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:   5%|▌         | 9/179 [06:14<2:02:34, 43.26s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:   6%|▌         | 10/179 [06:59<2:03:32, 43.86s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:   6%|▌         | 11/179 [07:44<2:03:46, 44.20s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:   7%|▋         | 12/179 [08:29<2:03:51, 44.50s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:   7%|▋         | 13/179 [09:14<2:03:01, 44.46s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:   8%|▊         | 14/179 [09:59<2:02:58, 44.72s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:   8%|▊         | 15/179 [10:40<1:58:50, 43.48s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:   9%|▉         | 16/179 [11:25<1:59:43, 44.07s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:   9%|▉         | 17/179 [12:10<1:59:57, 44.43s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  10%|█         | 18/179 [12:53<1:57:29, 43.79s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  11%|█         | 19/179 [13:24<1:46:47, 40.05s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  11%|█         | 20/179 [14:09<1:50:18, 41.63s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  12%|█▏        | 21/179 [14:42<1:42:36, 38.97s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  12%|█▏        | 22/179 [15:03<1:28:05, 33.66s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  13%|█▎        | 23/179 [15:22<1:15:54, 29.19s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  13%|█▎        | 24/179 [15:46<1:11:13, 27.57s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  14%|█▍        | 25/179 [16:09<1:07:33, 26.32s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  15%|█▍        | 26/179 [16:33<1:04:41, 25.37s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  15%|█▌        | 27/179 [16:54<1:01:26, 24.25s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  16%|█▌        | 28/179 [17:16<58:54, 23.41s/batch]  [transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  16%|█▌        | 29/179 [17:36<55:55, 22.37s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  17%|█▋        | 30/179 [17:58<55:57, 22.53s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  17%|█▋        | 31/179 [18:25<58:11, 23.59s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  18%|█▊        | 32/179 [18:53<1:01:03, 24.92s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  18%|█▊        | 33/179 [19:19<1:01:57, 25.47s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  19%|█▉        | 34/179 [20:06<1:16:38, 31.72s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  20%|█▉        | 35/179 [20:51<1:25:46, 35.74s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  20%|██        | 36/179 [21:37<1:32:42, 38.90s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  21%|██        | 37/179 [22:24<1:37:34, 41.23s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  21%|██        | 38/179 [23:10<1:40:35, 42.81s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  22%|██▏       | 39/179 [23:58<1:43:15, 44.25s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  22%|██▏       | 40/179 [24:36<1:38:24, 42.48s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  23%|██▎       | 41/179 [25:22<1:40:11, 43.56s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  23%|██▎       | 42/179 [26:09<1:41:44, 44.56s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  24%|██▍       | 43/179 [26:57<1:43:29, 45.65s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  25%|██▍       | 44/179 [27:43<1:43:05, 45.82s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  25%|██▌       | 45/179 [28:34<1:45:12, 47.11s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  26%|██▌       | 46/179 [29:18<1:42:40, 46.32s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  26%|██▋       | 47/179 [29:46<1:29:53, 40.86s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  27%|██▋       | 48/179 [30:13<1:19:43, 36.51s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  27%|██▋       | 49/179 [30:39<1:12:42, 33.56s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  28%|██▊       | 50/179 [31:04<1:06:41, 31.02s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  28%|██▊       | 51/179 [31:36<1:06:38, 31.24s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  29%|██▉       | 52/179 [32:02<1:02:44, 29.64s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  30%|██▉       | 53/179 [32:27<59:36, 28.39s/batch]  [transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  30%|███       | 54/179 [32:55<58:51, 28.26s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  31%|███       | 55/179 [33:24<58:32, 28.33s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  31%|███▏      | 56/179 [33:51<57:09, 27.88s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  32%|███▏      | 57/179 [34:18<56:13, 27.65s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  32%|███▏      | 58/179 [34:44<55:07, 27.34s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  33%|███▎      | 59/179 [35:12<54:41, 27.35s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  34%|███▎      | 60/179 [35:56<1:04:09, 32.35s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  34%|███▍      | 61/179 [36:39<1:09:55, 35.56s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  35%|███▍      | 62/179 [37:05<1:03:42, 32.67s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  35%|███▌      | 63/179 [37:31<59:31, 30.79s/batch]  [transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  36%|███▌      | 64/179 [38:01<58:32, 30.54s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  36%|███▋      | 65/179 [38:30<56:51, 29.93s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  37%|███▋      | 66/179 [39:00<56:26, 29.97s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  37%|███▋      | 67/179 [39:27<54:21, 29.12s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  38%|███▊      | 68/179 [39:54<52:39, 28.46s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  39%|███▊      | 69/179 [40:38<1:00:56, 33.24s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  39%|███▉      | 70/179 [41:09<59:17, 32.64s/batch]  [transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  40%|███▉      | 71/179 [41:42<58:35, 32.55s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  40%|████      | 72/179 [42:27<1:04:35, 36.22s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  41%|████      | 73/179 [42:57<1:00:54, 34.47s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  41%|████▏     | 74/179 [43:21<54:43, 31.27s/batch]  [transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  42%|████▏     | 75/179 [43:50<53:01, 30.59s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  42%|████▏     | 76/179 [44:25<54:53, 31.98s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  43%|████▎     | 77/179 [44:58<54:54, 32.29s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  44%|████▎     | 78/179 [45:42<1:00:28, 35.93s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  44%|████▍     | 79/179 [46:27<1:04:06, 38.47s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  45%|████▍     | 80/179 [46:54<57:43, 34.99s/batch]  [transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  45%|████▌     | 81/179 [47:38<1:01:50, 37.87s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  46%|████▌     | 82/179 [48:22<1:04:08, 39.67s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  46%|████▋     | 83/179 [49:07<1:05:43, 41.08s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  47%|████▋     | 84/179 [49:51<1:06:49, 42.21s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  47%|████▋     | 85/179 [50:36<1:07:22, 43.01s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  48%|████▊     | 86/179 [51:24<1:08:53, 44.45s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  49%|████▊     | 87/179 [52:08<1:07:46, 44.21s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  49%|████▉     | 88/179 [52:51<1:06:49, 44.06s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  50%|████▉     | 89/179 [53:37<1:06:46, 44.51s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  50%|█████     | 90/179 [54:23<1:06:37, 44.92s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  51%|█████     | 91/179 [54:47<56:44, 38.69s/batch]  [transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  51%|█████▏    | 92/179 [55:34<59:31, 41.06s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  52%|█████▏    | 93/179 [56:04<54:21, 37.92s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  53%|█████▎    | 94/179 [56:33<49:41, 35.07s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  53%|█████▎    | 95/179 [57:02<46:46, 33.41s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  54%|█████▎    | 96/179 [57:49<51:59, 37.59s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  54%|█████▍    | 97/179 [58:24<50:16, 36.79s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  55%|█████▍    | 98/179 [59:03<50:27, 37.38s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  55%|█████▌    | 99/179 [59:45<51:47, 38.85s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  56%|█████▌    | 100/179 [1:00:19<48:53, 37.13s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  56%|█████▋    | 101/179 [1:00:45<43:57, 33.81s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  57%|█████▋    | 102/179 [1:01:30<47:39, 37.14s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  58%|█████▊    | 103/179 [1:01:59<43:58, 34.72s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  58%|█████▊    | 104/179 [1:02:27<41:02, 32.83s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  59%|█████▊    | 105/179 [1:03:14<45:38, 37.01s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  59%|█████▉    | 106/179 [1:03:59<47:59, 39.44s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  60%|█████▉    | 107/179 [1:04:38<47:22, 39.48s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  60%|██████    | 108/179 [1:05:08<43:03, 36.39s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  61%|██████    | 109/179 [1:05:53<45:26, 38.95s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  61%|██████▏   | 110/179 [1:06:21<41:14, 35.86s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  62%|██████▏   | 111/179 [1:07:06<43:36, 38.48s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  63%|██████▎   | 112/179 [1:07:51<45:06, 40.40s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  63%|██████▎   | 113/179 [1:08:19<40:35, 36.90s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  64%|██████▎   | 114/179 [1:08:46<36:39, 33.85s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  64%|██████▍   | 115/179 [1:09:30<39:12, 36.76s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  65%|██████▍   | 116/179 [1:09:59<36:08, 34.42s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  65%|██████▌   | 117/179 [1:10:31<34:57, 33.84s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  66%|██████▌   | 118/179 [1:11:01<33:14, 32.69s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  66%|██████▋   | 119/179 [1:11:39<34:14, 34.24s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  67%|██████▋   | 120/179 [1:12:19<35:17, 35.89s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  68%|██████▊   | 121/179 [1:13:02<36:45, 38.03s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  68%|██████▊   | 122/179 [1:13:48<38:29, 40.52s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  69%|██████▊   | 123/179 [1:14:34<39:17, 42.10s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  69%|██████▉   | 124/179 [1:15:20<39:46, 43.39s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  70%|██████▉   | 125/179 [1:16:05<39:21, 43.74s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  70%|███████   | 126/179 [1:16:50<38:52, 44.02s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  71%|███████   | 127/179 [1:17:34<38:15, 44.14s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  72%|███████▏  | 128/179 [1:18:04<34:01, 40.02s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  72%|███████▏  | 129/179 [1:18:49<34:28, 41.37s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  73%|███████▎  | 130/179 [1:19:35<35:00, 42.87s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  73%|███████▎  | 131/179 [1:20:23<35:29, 44.37s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  74%|███████▎  | 132/179 [1:21:10<35:22, 45.16s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  74%|███████▍  | 133/179 [1:21:57<35:00, 45.66s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  75%|███████▍  | 134/179 [1:22:45<34:51, 46.48s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  75%|███████▌  | 135/179 [1:23:34<34:27, 46.99s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  76%|███████▌  | 136/179 [1:24:23<34:15, 47.81s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  77%|███████▋  | 137/179 [1:24:56<30:12, 43.16s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  77%|███████▋  | 138/179 [1:25:44<30:35, 44.77s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  78%|███████▊  | 139/179 [1:26:31<30:21, 45.54s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  78%|███████▊  | 140/179 [1:27:19<29:54, 46.01s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  79%|███████▉  | 141/179 [1:28:03<28:56, 45.70s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  79%|███████▉  | 142/179 [1:28:49<28:08, 45.63s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  80%|███████▉  | 143/179 [1:29:32<26:56, 44.90s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  80%|████████  | 144/179 [1:30:14<25:38, 43.96s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  81%|████████  | 145/179 [1:30:59<25:02, 44.18s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  82%|████████▏ | 146/179 [1:31:42<24:11, 43.97s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  82%|████████▏ | 147/179 [1:32:25<23:19, 43.75s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  83%|████████▎ | 148/179 [1:33:08<22:28, 43.49s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  83%|████████▎ | 149/179 [1:33:53<21:53, 43.80s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  84%|████████▍ | 150/179 [1:34:37<21:14, 43.96s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  84%|████████▍ | 151/179 [1:35:22<20:40, 44.31s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  85%|████████▍ | 152/179 [1:36:10<20:24, 45.37s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  85%|████████▌ | 153/179 [1:36:58<19:58, 46.08s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  86%|████████▌ | 154/179 [1:37:44<19:16, 46.27s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  87%|████████▋ | 155/179 [1:38:02<15:06, 37.77s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  87%|████████▋ | 156/179 [1:38:19<12:02, 31.40s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  88%|████████▊ | 157/179 [1:39:26<15:26, 42.11s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  88%|████████▊ | 158/179 [1:40:44<18:31, 52.95s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  89%|████████▉ | 159/179 [1:41:08<14:43, 44.17s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  89%|████████▉ | 160/179 [1:41:40<12:52, 40.67s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  90%|████████▉ | 161/179 [1:42:26<12:35, 41.99s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  91%|█████████ | 162/179 [1:43:10<12:04, 42.62s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  91%|█████████ | 163/179 [1:43:54<11:30, 43.18s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  92%|█████████▏| 164/179 [1:44:41<11:03, 44.23s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  92%|█████████▏| 165/179 [1:45:27<10:25, 44.70s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  93%|█████████▎| 166/179 [1:46:12<09:43, 44.86s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  93%|█████████▎| 167/179 [1:46:56<08:57, 44.78s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  95%|█████████▍| 170/179 [1:47:23<03:41, 24.58s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  96%|█████████▌| 171/179 [1:47:42<03:07, 23.40s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  egma-math:  96%|█████████▌| 172/179 [1:48:25<03:16, 28.04s/batch]  egma-math: 100%|██████████| 179/179 [1:48:25<00:00, 36.35s/batch]
+  qwen35/egma-math: wrote /home/djc/levante/levante-bench/results/qwen35_4b_budget512_fixed/v1/qwen35-4B/egma-math-by-type.csv
+  qwen35/egma-math: 0.9497 (170/179)
+  matrix-reasoning:   0%|          | 0/80 [00:00<?, ?batch/s][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:   1%|▏         | 1/80 [00:28<37:56, 28.82s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:   2%|▎         | 2/80 [01:17<52:27, 40.36s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:   4%|▍         | 3/80 [01:52<48:41, 37.95s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:   5%|▌         | 4/80 [02:46<56:06, 44.30s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:   6%|▋         | 5/80 [03:35<57:23, 45.91s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:   8%|▊         | 6/80 [04:56<1:11:41, 58.13s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:   9%|▉         | 7/80 [05:44<1:06:23, 54.57s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  10%|█         | 8/80 [06:34<1:04:00, 53.34s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  11%|█▏        | 9/80 [07:25<1:02:11, 52.55s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  12%|█▎        | 10/80 [08:16<1:00:39, 52.00s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  14%|█▍        | 11/80 [09:38<1:10:17, 61.13s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  15%|█▌        | 12/80 [10:34<1:07:37, 59.67s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  16%|█▋        | 13/80 [11:56<1:14:10, 66.43s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  18%|█▊        | 14/80 [12:47<1:07:56, 61.77s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  19%|█▉        | 15/80 [14:09<1:13:27, 67.80s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  20%|██        | 16/80 [15:31<1:16:58, 72.17s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  21%|██▏       | 17/80 [16:53<1:18:51, 75.10s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  22%|██▎       | 18/80 [17:39<1:08:33, 66.34s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  24%|██▍       | 19/80 [18:32<1:03:21, 62.32s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  25%|██▌       | 20/80 [19:54<1:08:15, 68.26s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  26%|██▋       | 21/80 [21:17<1:11:30, 72.72s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  28%|██▊       | 22/80 [22:13<1:05:15, 67.51s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  29%|██▉       | 23/80 [23:04<59:23, 62.52s/batch]  [transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  30%|███       | 24/80 [24:26<1:04:01, 68.60s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  31%|███▏      | 25/80 [25:49<1:06:51, 72.94s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  32%|███▎      | 26/80 [26:40<59:38, 66.27s/batch]  [transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  34%|███▍      | 27/80 [27:35<55:26, 62.77s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  35%|███▌      | 28/80 [28:25<51:08, 59.02s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  36%|███▋      | 29/80 [29:47<56:01, 65.91s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  38%|███▊      | 30/80 [30:40<51:49, 62.19s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  39%|███▉      | 31/80 [32:05<56:09, 68.77s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  40%|████      | 32/80 [33:27<58:17, 72.87s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  41%|████▏     | 33/80 [34:52<59:49, 76.37s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  42%|████▎     | 34/80 [35:49<54:06, 70.58s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  44%|████▍     | 35/80 [36:41<48:56, 65.25s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  45%|████▌     | 36/80 [38:05<51:55, 70.80s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  46%|████▋     | 37/80 [39:01<47:29, 66.26s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  48%|████▊     | 38/80 [39:50<42:41, 60.98s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  49%|████▉     | 39/80 [41:12<46:01, 67.34s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  50%|█████     | 40/80 [42:02<41:25, 62.13s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  51%|█████▏    | 41/80 [43:24<44:17, 68.13s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  52%|█████▎    | 42/80 [44:17<40:14, 63.54s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  54%|█████▍    | 43/80 [45:08<36:54, 59.86s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  55%|█████▌    | 44/80 [46:03<35:02, 58.40s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  56%|█████▋    | 45/80 [46:53<32:37, 55.93s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  57%|█████▊    | 46/80 [47:51<32:06, 56.67s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  59%|█████▉    | 47/80 [48:44<30:31, 55.49s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  60%|██████    | 48/80 [49:34<28:43, 53.87s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  61%|██████▏   | 49/80 [50:57<32:15, 62.43s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  62%|██████▎   | 50/80 [51:38<28:02, 56.08s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  64%|██████▍   | 51/80 [52:39<27:45, 57.42s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  65%|██████▌   | 52/80 [53:30<26:00, 55.72s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  66%|██████▋   | 53/80 [54:20<24:17, 53.97s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  68%|██████▊   | 54/80 [55:45<27:23, 63.21s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  69%|██████▉   | 55/80 [56:51<26:45, 64.22s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  70%|███████   | 56/80 [58:19<28:29, 71.22s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  71%|███████▏  | 57/80 [59:46<29:09, 76.08s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  72%|███████▎  | 58/80 [1:01:09<28:39, 78.16s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  74%|███████▍  | 59/80 [1:02:34<27:59, 79.99s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  75%|███████▌  | 60/80 [1:04:02<27:32, 82.62s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  76%|███████▋  | 61/80 [1:05:27<26:17, 83.04s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  78%|███████▊  | 62/80 [1:06:17<21:58, 73.22s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+[transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.
+  matrix-reasoning:  79%|███████▉  | 63/80 [1:07:08<18:54, 66.72s/batch][transformers] Setting `pad_token_id` to `eos_token_id`:248044 for open-end generation.

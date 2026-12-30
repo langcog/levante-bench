@@ -101,8 +101,9 @@ def make_prompt(n_cards: int, chosen: list[str], prompt: str = "default") -> str
             f"{CLEAR_ANSWER}"
         )
     note = " The cards do not have to be identical." if prompt == "notidentical" else ""
+    ask = "Choose two cards that are the same in some way." if prompt == "someway" else "Choose two cards that are the same."
     if not chosen:
-        return f"Here are {n_cards} cards. {cards}\nChoose two cards that are the same.{note}\n\n{ANSWER}"
+        return f"Here are {n_cards} cards. {cards}\n{ask}{note}\n\n{ANSWER}"
     return (
         f"Here are {n_cards} cards. {cards}\nYou already chose: {'; '.join(chosen)}.\n"
         f"Choose two cards that are the same in a different way.{note}\n\n{ANSWER}"
@@ -115,7 +116,10 @@ def make_chat_prompt(n_cards: int, step: int, restate_cards: bool = True, prompt
     If restate_cards is false, later turns also omit the card list and images.
     The "game" prompt introduces the game on the first turn only.
     """
-    ask = "Choose two cards that are the same." if step == 1 else "Choose two cards that are the same in a different way."
+    if step == 1:
+        ask = "Choose two cards that are the same in some way." if prompt == "someway" else "Choose two cards that are the same."
+    else:
+        ask = "Choose two cards that are the same in a different way."
     if prompt == "game":
         ask = GAME_FIRST if step == 1 else GAME_LATER
     if step > 1 and not restate_cards:
@@ -189,8 +193,8 @@ def cmd_run(args: argparse.Namespace) -> None:
     extra += f"-max{args.max_new_tokens}" if args.max_new_tokens is not None else ""
     if getattr(args, "chat", False) and not hasattr(model, "generate_chat"):
         raise SystemExit(f"{args.model} has no generate_chat()")
-    if getattr(args, "chat", False) and args.prompt not in ("default", "game"):
-        raise SystemExit("--chat is only wired for the default and game prompts")
+    if getattr(args, "chat", False) and args.prompt not in ("default", "game", "someway"):
+        raise SystemExit("--chat is only wired for the default, game, and someway prompts")
     if getattr(args, "chat_no_restate", False) and not getattr(args, "chat", False):
         raise SystemExit("--chat-no-restate requires --chat")
     tag = f"{args.model}-{args.size}{extra}{'_test' if args.max_boards else ''}"
@@ -364,7 +368,7 @@ def main() -> None:
     r.add_argument("--orders", type=int, default=2, help="Random card orders per board (10 in runs up to 2026-12-28)")
     r.add_argument("--max-boards", type=int, help="For a quick test")
     r.add_argument("--seed", type=int, default=0)
-    r.add_argument("--prompt", choices=("default", "clear", "norepeat", "notidentical", "game"), default="default")
+    r.add_argument("--prompt", choices=("default", "clear", "norepeat", "notidentical", "game", "someway"), default="default")
     r.add_argument("--chat", action="store_true", help="Keep earlier SDS turns in the chat instead of restarting")
     r.add_argument("--chat-no-restate", action="store_true", help="On later chat turns, do not show or restate the cards")
     r.add_argument("--distinct", action="store_true", help="Block one card twice, as the children's game does")

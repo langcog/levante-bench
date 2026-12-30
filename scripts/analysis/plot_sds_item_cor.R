@@ -63,10 +63,11 @@ item_cor <- function(d) {
 }
 # Resample boards, keeping every step of a drawn board.
 boot_ci <- function(d) {
-  boards <- unique(d$board)
+  split_board <- split(d, d$board)
+  boards <- names(split_board)
   cors <- replicate(1000, {
     picked <- sample(boards, length(boards), replace = TRUE)
-    item_cor(map(picked, \(b) filter(d, board == b)) |> list_rbind())
+    item_cor(bind_rows(split_board[picked]))
   })
   quantile(cors, c(.025, .975), na.rm = TRUE, names = FALSE)
 }

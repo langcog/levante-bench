@@ -71,6 +71,7 @@ SDS_PAIR_EXPERIMENTS = {
     "sherlock_sds_gemma4_26b_game_chat_norestate.yaml",
     "sherlock_sds_gemma4_31b_chat_norestate.yaml",
     "sherlock_sds_gemma4_31b_game_chat_norestate.yaml",
+    "sherlock_sds_gemma4_31b_chat_norestate_someway.yaml",
     "sherlock_sds_qwen35_27b_chat_norestate.yaml",
     "sherlock_sds_qwen35_27b_game_chat_norestate.yaml",
     "sherlock_sds_internvl35_8b.yaml",
@@ -440,6 +441,7 @@ def main():
             "sherlock_sds_gemma4_31b.yaml",
             "sherlock_sds_gemma4_31b_chat_norestate.yaml",
             "sherlock_sds_gemma4_31b_game_chat_norestate.yaml",
+            "sherlock_sds_gemma4_31b_chat_norestate_someway.yaml",
         }:
             # Two card orders: Gemma 4 31B took 44 minutes for ten.
             minutes = 180

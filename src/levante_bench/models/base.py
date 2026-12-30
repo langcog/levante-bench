@@ -648,9 +648,15 @@ class VLMModel:
 
         # 3. Trailing sentence is itself a lone label (with optional punctuation).
         # Catches "…chain of thought. B." without scanning for arbitrary label
-        # mentions earlier in the text.
+        # mentions earlier in the text. Skipped when the text opens with its answer
+        # ("B) ?a"), unless it lists several options first ("A) red. B) blue. C").
         sentences = [s.strip() for s in re.split(r"[.!?\n]", text) if s.strip()]
-        if sentences:
+        lead = re.match(r"([A-Z])\)", text, re.IGNORECASE)
+        listed = {x.upper() for x in re.findall(r"\b([A-Z])\)", text, re.IGNORECASE)}
+        opens_with_answer = (
+            lead is not None and lead.group(1).upper() in labels_upper and len(listed) == 1
+        )
+        if sentences and not opens_with_answer:
             m = re.match(
                 r"^[\s\W_]*(?P<label>[A-Z])[\s\W_]*$",
                 sentences[-1],

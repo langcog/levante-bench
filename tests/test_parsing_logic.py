@@ -63,6 +63,10 @@ from levante_bench.models.base import VLMModel
         ("The answer is D so the pattern holds.", ["A", "B", "C", "D"], "D"),
         # trailing sentence is a lone label after prose
         ("The shape looks like a circle. B.", ["A", "B", "C", "D"], "B"),
+        # ...but a leading "B)" is the answer, unless other options are listed too
+        ("B) ?a", ["A", "B", "C", "D"], "B"),
+        ("A) red. B) blue. C", ["A", "B", "C", "D"], "C"),
+        ("D.\nassistant\nA", ["A", "B", "C", "D"], "A"),
         # Conflict: "Option B is wrong. Therefore A" no longer matches — ambiguous.
         ("Option B is wrong. Therefore A", ["A", "B", "C", "D"], None),
     ],

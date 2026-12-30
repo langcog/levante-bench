@@ -377,7 +377,7 @@ def main():
         and (a.experiment or "").startswith("sherlock_math_fix_")
         and (a.experiment or "").endswith("_egma-math.yaml")
     ):
-        minutes = 240
+        minutes = 60
     opts = ["sbatch", "--parsable", "--job-name=lb-" + a.action, f"--time={minutes}"]
     if a.split_runs:
         opts.append("--array=1-10")

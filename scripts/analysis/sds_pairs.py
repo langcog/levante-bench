@@ -202,9 +202,23 @@ def cmd_run(args: argparse.Namespace) -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(args.seed)
     rows = []
+    done: dict[str, int] = {}
+    if getattr(args, "resume", False) and out.exists():
+        saved = pd.read_csv(out)
+        if set(saved["model"]) != {f"{args.model}-{args.size}{extra}"}:
+            raise SystemExit(f"{out} is from a different run; not resuming")
+        rows = saved.to_dict("records")
+        done = saved["board"].value_counts().to_dict()
+        print(f"resuming with {len(done)} finished boards", flush=True)
     for n, board in enumerate(boards, 1):
-        for order in range(args.orders):
-            cards = [board[i] for i in rng.permutation(len(board))]
+        # Draw every board's orders, finished or not, so a resumed run shows the same ones.
+        orders = [[board[i] for i in rng.permutation(len(board))] for _ in range(args.orders)]
+        if "|".join(board) in done:
+            seen = [r["cards"] for r in rows if r["board"] == "|".join(board)]
+            if seen != ["|".join(cards) for cards in orders for _ in range(STEPS[len(board)])]:
+                raise SystemExit(f"{out} has different card orders; not resuming")
+            continue
+        for order, cards in enumerate(orders):
             image_paths = [str(images[c]) for c in cards]
             chosen: list[str] = []
             chat_turns: list[dict] = []
@@ -235,7 +249,10 @@ def cmd_run(args: argparse.Namespace) -> None:
                 # No valid pair (unreadable, or one card twice) counts as wrong and is not added to the reminder.
                 if pair:
                     chosen.append(f"{LETTERS[pair[0]]} and {LETTERS[pair[1]]}")
-        pd.DataFrame(rows).to_csv(out, index=False)
+        # Replace in one step, so stopping mid-write cannot leave half a file.
+        partial_csv = out.with_name(out.name + ".tmp")
+        pd.DataFrame(rows).to_csv(partial_csv, index=False)
+        partial_csv.replace(out)
         print(f"board {n}/{len(boards)}", flush=True)
     df = pd.DataFrame(rows)
     print(f"answers with two different cards: {df['pair'].notna().mean():.0%} of {len(df)}\nwrote {out}")
@@ -377,6 +394,7 @@ def main() -> None:
     r.add_argument("--dtype", help="Override the model config dtype")
     r.add_argument("--attn-implementation", dest="attn_implementation", help="Override attention implementation")
     r.add_argument("--output", type=Path, help="Write this CSV instead of the default analysis path")
+    r.add_argument("--resume", action="store_true", help="Keep the boards already in the output CSV and run the rest")
     r.set_defaults(func=cmd_run)
     c = sub.add_parser("compare")
     c.add_argument("--n-boot", type=int, default=2000)

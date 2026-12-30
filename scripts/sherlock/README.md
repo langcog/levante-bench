@@ -159,8 +159,10 @@ preempt partition, project/account, stockcuda or Conda paths.
 | dev | dev | MIG, for diagnostics only |
 
 These are explicit OR lists, not numerical comparisons. Host RAM is separate
-from VRAM. Owners jobs can be preempted. Fetch partial results, inspect the
-state and plan a fresh submission; this wrapper does not implement resume.
+from VRAM. Owners jobs can be preempted, and Slurm then restarts them under the
+same job ID. Same-different pair matching (`sds_pairs: true`) picks up after its
+last finished board. Other evaluations start over: fetch partial results,
+inspect the state and plan a fresh submission.
 If a connection drops during submission check `ssh sherlock 'squeue -u "$USER"'`
 and accounting before retrying. For a pending job check Reason, not idle totals.
 

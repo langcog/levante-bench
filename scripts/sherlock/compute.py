@@ -138,6 +138,8 @@ def main(action, output, version, experiment):
                 dtype=model_cfg.get("dtype"),
                 attn_implementation=model_cfg.get("attn_implementation"),
                 output=csv_path,
+                # The folder is named by job ID, so a CSV here is from before a preemption.
+                resume=True,
             )
         )
         OmegaConf.save(cfg, out / "experiment.yaml", resolve=True)

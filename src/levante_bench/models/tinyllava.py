@@ -282,6 +282,33 @@ class TinyLLaVAModel(VLMModel):
                 )
         return output
 
+    def generate_chat(
+        self,
+        turns: list[dict],
+        max_new_tokens: int = 32,
+    ) -> str:
+        """Generate the next turn from a multi-turn SDS chat.
+
+        TinyLLaVA ``chat()`` takes one prompt and one image. Earlier turns are
+        written into the prompt. Later turns with no image paths do not see the
+        cards again.
+        """
+        history: list[str] = []
+        prompt_text = ""
+        image_paths: list[str] | None = None
+        for turn in turns:
+            if turn["role"] == "user":
+                prompt_text = turn["prompt_text"]
+                image_paths = turn.get("image_paths") or None
+                history.append(prompt_text)
+            elif turn["role"] == "assistant":
+                history.append(turn["text"])
+            else:
+                raise ValueError(f"Unsupported chat role: {turn['role']}")
+        if len(history) > 1:
+            prompt_text = "\n\n".join(history[:-1] + [prompt_text])
+        return self.generate(prompt_text, image_paths, max_new_tokens)
+
     def score_choices(
         self,
         prompt_text: str,

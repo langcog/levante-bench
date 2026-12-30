@@ -131,6 +131,8 @@ def main(action, output, version, experiment):
                 seed=int(cfg.get("seed", 0)),
                 prompt=str(cfg.get("prompt", "default")),
                 distinct=bool(cfg.get("distinct", True)),
+                chat=bool(cfg.get("chat", False)),
+                chat_no_restate=bool(cfg.get("chat_no_restate", False)),
                 thinking_budget=model_cfg.get("thinking_budget"),
                 max_new_tokens=model_cfg.get("max_new_tokens"),
                 dtype=model_cfg.get("dtype"),

@@ -124,6 +124,52 @@ class Qwen35Model(VLMModel):
         generated_ids = output_ids[:, input_len:]
         return self.processor.batch_decode(generated_ids, skip_special_tokens=True)[0]
 
+    def generate_chat(
+        self,
+        turns: list[dict],
+        max_new_tokens: int = 128,
+    ) -> str:
+        """Generate the next assistant turn from a multi-turn chat."""
+        messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+        pil_images: list = []
+        for turn in turns:
+            if turn["role"] == "user":
+                turn_images = load_pil_images(turn.get("image_paths")) or []
+                pil_images.extend(turn_images)
+                messages.append({
+                    "role": "user",
+                    "content": build_pil_content(turn["prompt_text"], turn_images or None),
+                })
+            elif turn["role"] == "assistant":
+                messages.append({"role": "assistant", "content": turn["text"]})
+            else:
+                raise ValueError(f"Unsupported chat role: {turn['role']}")
+        text = self.processor.apply_chat_template(
+            messages, tokenize=False, add_generation_prompt=True
+        )
+        processor_kwargs = {
+            "text": [text],
+            "return_tensors": "pt",
+            "padding": True,
+        }
+        if pil_images:
+            processor_kwargs["images"] = pil_images
+        inputs = self.processor(**processor_kwargs).to(self.device)
+        input_len = inputs["input_ids"].shape[1]
+        thinking_budget = getattr(self, "thinking_budget", 0)
+        if thinking_budget > 0 and max_new_tokens > thinking_budget:
+            return self._generate_with_budget(
+                inputs, input_len, thinking_budget, max_new_tokens
+            )
+        with torch.no_grad():
+            output_ids = run_with_cudnn_retry(
+                lambda: self.model.generate(
+                    **inputs, do_sample=False, max_new_tokens=max_new_tokens
+                )
+            )
+        generated_ids = output_ids[:, input_len:]
+        return self.processor.batch_decode(generated_ids, skip_special_tokens=True)[0]
+
     def _generate_with_budget(
         self,
         inputs: dict,

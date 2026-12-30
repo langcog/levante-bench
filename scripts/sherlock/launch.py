@@ -67,10 +67,17 @@ SDS_PAIR_EXPERIMENTS = {
     "sherlock_sds_gemma4_31b_notidentical.yaml",
     "sherlock_sds_qwen35_27b_think2048.yaml",
     "sherlock_sds_gemma4_26b.yaml",
+    "sherlock_sds_gemma4_26b_chat_norestate.yaml",
+    "sherlock_sds_gemma4_31b_chat_norestate.yaml",
+    "sherlock_sds_qwen35_27b_chat_norestate.yaml",
     "sherlock_sds_internvl35_8b.yaml",
     "sherlock_sds_internvl35_14b.yaml",
     "sherlock_sds_internvl35_38b.yaml",
+    "sherlock_sds_internvl35_8b_chat_norestate.yaml",
+    "sherlock_sds_internvl35_14b_chat_norestate.yaml",
+    "sherlock_sds_internvl35_38b_chat_norestate.yaml",
     "sherlock_sds_ministral_14b.yaml",
+    "sherlock_sds_ministral_14b_chat_norestate.yaml",
     "sherlock_sds_molmo2_7b.yaml",
 }
 LARGE_EXPERIMENTS.update(SDS_PAIR_EXPERIMENTS)
@@ -411,6 +418,9 @@ def main():
         and (a.experiment or "").endswith("_egma-math.yaml")
     ):
         minutes = 60
+    if a.action == "eval" and a.experiment == "sherlock_qwen35_4b_rerun.yaml":
+        # Six tasks, one question at a time, with thinking: about 650 answers.
+        minutes = 480
     if a.action == "eval" and a.experiment in SDS_PAIR_EXPERIMENTS:
         # Two card orders with short answers take minutes, not hours.
         minutes = 60 if a.experiment.endswith("_notidentical.yaml") else 360
@@ -419,7 +429,9 @@ def main():
             minutes = 180
         elif a.experiment in SDS_PAIR_EXPERIMENTS and a.experiment not in {
             "sherlock_sds_qwen35_27b.yaml",
+            "sherlock_sds_qwen35_27b_chat_norestate.yaml",
             "sherlock_sds_gemma4_31b.yaml",
+            "sherlock_sds_gemma4_31b_chat_norestate.yaml",
         }:
             # Two card orders: Gemma 4 31B took 44 minutes for ten.
             minutes = 180

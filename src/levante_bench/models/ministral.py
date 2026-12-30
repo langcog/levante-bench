@@ -50,11 +50,32 @@ class MinistralModel(VLMModel):
             {"role": "user", "content": content},
         ]
 
-    def _model_inputs(self, prompt_text, image_paths=None):
+    def _chat_messages(self, turns):
+        messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+        for turn in turns:
+            if turn["role"] == "user":
+                images = load_pil_images(
+                    turn.get("image_paths"), max_image_edge=self.max_image_edge
+                )
+                content = build_pil_content(turn["prompt_text"], images)
+                for part in content:
+                    if part["type"] == "image":
+                        buffer = BytesIO()
+                        part.pop("image").save(buffer, format="PNG")
+                        encoded = base64.b64encode(buffer.getvalue()).decode("ascii")
+                        part["base64"] = f"data:image/png;base64,{encoded}"
+                messages.append({"role": "user", "content": content})
+            elif turn["role"] == "assistant":
+                messages.append({"role": "assistant", "content": turn["text"]})
+            else:
+                raise ValueError(f"Unsupported chat role: {turn['role']}")
+        return messages
+
+    def _model_inputs(self, prompt_text, image_paths=None, messages=None):
         # The backend's return_tensors="pt" stacks images before padding,
         # which fails for different-sized context and option images.
         tokens = self.processor.apply_chat_template(
-            self._build_messages(prompt_text, image_paths), return_dict=True
+            messages or self._build_messages(prompt_text, image_paths), return_dict=True
         )
         inputs = {
             key: torch.tensor(tokens[key], device=self.device).unsqueeze(0)
@@ -75,6 +96,16 @@ class MinistralModel(VLMModel):
     @torch.inference_mode()
     def generate(self, prompt_text, image_paths=None, max_new_tokens=1024):
         inputs = self._model_inputs(prompt_text, image_paths)
+        output = self.model.generate(
+            **inputs, do_sample=False, max_new_tokens=max_new_tokens
+        )
+        answer = output[0, inputs["input_ids"].shape[1] :]
+        return self.processor.decode(answer.tolist(), skip_special_tokens=True)
+
+    @torch.inference_mode()
+    def generate_chat(self, turns, max_new_tokens=1024):
+        """Generate the next assistant turn from a multi-turn chat."""
+        inputs = self._model_inputs(None, messages=self._chat_messages(turns))
         output = self.model.generate(
             **inputs, do_sample=False, max_new_tokens=max_new_tokens
         )

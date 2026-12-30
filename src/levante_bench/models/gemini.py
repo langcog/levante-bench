@@ -66,8 +66,34 @@ class GeminiProModel(VLMModel):
             raise RuntimeError("Gemini model not loaded. Call load() first.")
 
         parts = self._build_parts(prompt_text, image_paths)
+        return self._generate_contents(
+            [{"role": "user", "parts": parts}], max_new_tokens
+        )
+
+    def generate_chat(
+        self,
+        turns: list[dict],
+        max_new_tokens: int = 64,
+    ) -> str:
+        """Generate the next model turn from a multi-turn chat."""
+        if not self.api_key:
+            raise RuntimeError("Gemini model not loaded. Call load() first.")
+        contents = []
+        for turn in turns:
+            if turn["role"] == "user":
+                contents.append({
+                    "role": "user",
+                    "parts": self._build_parts(turn["prompt_text"], turn.get("image_paths")),
+                })
+            elif turn["role"] == "assistant":
+                contents.append({"role": "model", "parts": [{"text": turn["text"]}]})
+            else:
+                raise ValueError(f"Unsupported chat role: {turn['role']}")
+        return self._generate_contents(contents, max_new_tokens)
+
+    def _generate_contents(self, contents: list[dict], max_new_tokens: int) -> str:
         payload = {
-            "contents": [{"role": "user", "parts": parts}],
+            "contents": contents,
             "generationConfig": {
                 "temperature": 0.0,
                 "maxOutputTokens": int(max_new_tokens),

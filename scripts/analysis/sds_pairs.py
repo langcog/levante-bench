@@ -92,6 +92,18 @@ def make_prompt(n_cards: int, chosen: list[str], prompt: str = "default") -> str
     )
 
 
+def make_chat_prompt(n_cards: int, step: int, restate_cards: bool = True) -> str:
+    """Later chat turns do not restate the earlier choice.
+
+    If restate_cards is false, later turns also omit the card list and images.
+    """
+    ask = "Choose two cards that are the same." if step == 1 else "Choose two cards that are the same in a different way."
+    if step > 1 and not restate_cards:
+        return f"{ask}\n\n{ANSWER}"
+    cards = "; ".join(f"{LETTERS[i]}: <image{i + 1}>" for i in range(n_cards))
+    return f"Here are {n_cards} cards. {cards}\n{ask}\n\n{ANSWER}"
+
+
 def parse_pair(text: str, n_cards: int) -> tuple[int, int] | None:
     text = text.rsplit("</think>", 1)[-1]
     found = re.findall(r'"cards"\s*:\s*\[\s*"?([A-E])"?\s*,\s*"?([A-E])"?\s*\]', text)
@@ -148,8 +160,16 @@ def cmd_run(args: argparse.Namespace) -> None:
     if args.distinct:
         block_same_card(model)
     extra = (f"-{args.prompt}" if args.prompt != "default" else "") + ("-distinct" if args.distinct else "")
+    extra += "-chat" if getattr(args, "chat", False) else ""
+    extra += "-norestate" if getattr(args, "chat_no_restate", False) else ""
     extra += f"-think{args.thinking_budget}" if args.thinking_budget is not None else ""
     extra += f"-max{args.max_new_tokens}" if args.max_new_tokens is not None else ""
+    if getattr(args, "chat", False) and not hasattr(model, "generate_chat"):
+        raise SystemExit(f"{args.model} has no generate_chat()")
+    if getattr(args, "chat", False) and args.prompt != "default":
+        raise SystemExit("--chat is only wired for the default prompt")
+    if getattr(args, "chat_no_restate", False) and not getattr(args, "chat", False):
+        raise SystemExit("--chat-no-restate requires --chat")
     tag = f"{args.model}-{args.size}{extra}{'_test' if args.max_boards else ''}"
     out = Path(args.output) if getattr(args, "output", None) else OUT_DIR / f"sds_pairs_{tag}.csv"
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -158,11 +178,24 @@ def cmd_run(args: argparse.Namespace) -> None:
     for n, board in enumerate(boards, 1):
         for order in range(args.orders):
             cards = [board[i] for i in rng.permutation(len(board))]
+            image_paths = [str(images[c]) for c in cards]
             chosen: list[str] = []
+            chat_turns: list[dict] = []
             for step in range(1, STEPS[len(board)] + 1):
-                raw = model.parse_response(model.generate(
-                    make_prompt(len(cards), chosen, args.prompt), [str(images[c]) for c in cards], max_new_tokens,
-                ))
+                if getattr(args, "chat", False):
+                    restate = not getattr(args, "chat_no_restate", False) or step == 1
+                    prompt_text = make_chat_prompt(len(cards), step, restate_cards=restate)
+                    chat_turns.append({
+                        "role": "user",
+                        "prompt_text": prompt_text,
+                        "image_paths": image_paths if restate else [],
+                    })
+                    raw = model.parse_response(model.generate_chat(chat_turns, max_new_tokens))
+                    chat_turns.append({"role": "assistant", "text": raw})
+                else:
+                    raw = model.parse_response(model.generate(
+                        make_prompt(len(cards), chosen, args.prompt), image_paths, max_new_tokens,
+                    ))
                 pair = parse_pair(raw, len(cards))
                 rows.append({
                     "model": f"{args.model}-{args.size}{extra}",
@@ -280,6 +313,18 @@ def cmd_compare(args: argparse.Namespace) -> None:
 
     for name, table in [("accuracy", accuracy), ("boards", by_board), ("first", first_table), ("agreement", agreement)]:
         table.to_csv(OUT_DIR / f"sds_pairs_{name}.csv", index=False)
+    # Full chat runs kept under a _test name, so they stay out of the tables above.
+    chat_files = sorted(OUT_DIR.glob("sds_pairs_*-chat*_test.csv"))
+    if chat_files:
+        chat = pd.concat([pd.read_csv(f) for f in chat_files])
+        chat["who"] = chat["model"]
+        chat["seq"] = chat["board"] + "#" + chat["order"].astype(str)
+        chat["board"] = chat["board"].map(lambda s: tuple(s.split("|")))
+        chat["pair"] = chat["pair"].map(lambda s: tuple(s.split("|")) if isinstance(s, str) else ())
+        chat = score(chat[cols])
+        chat.assign(board=chat["board"].map("|".join)).groupby(["who", "board", "step"]).agg(
+            answers=("right", "size"), right=("right", "mean"), repeated=("repeat", "mean"),
+        ).reset_index().to_csv(OUT_DIR / "sds_pairs_chat_boards.csv", index=False)
     print("Right at each step\n", accuracy.pivot_table(index=["n_cards", "step"], columns="who", values="right").round(2).to_string())
     print("\nFeature matched on first, when on offer\n", first_table.pivot(index="feature", columns="who", values="chosen_first").reindex(FEATURES).round(2).to_string())
     print("\nSame first pair as children (0 = no relation)\n", agreement.round(3).to_string(index=False))
@@ -297,6 +342,8 @@ def main() -> None:
     r.add_argument("--max-boards", type=int, help="For a quick test")
     r.add_argument("--seed", type=int, default=0)
     r.add_argument("--prompt", choices=("default", "clear", "norepeat", "notidentical"), default="default")
+    r.add_argument("--chat", action="store_true", help="Keep earlier SDS turns in the chat instead of restarting")
+    r.add_argument("--chat-no-restate", action="store_true", help="On later chat turns, do not show or restate the cards")
     r.add_argument("--distinct", action="store_true", help="Block one card twice, as the children's game does")
     r.add_argument("--thinking-budget", type=int, help="Override the model config; added to the file name")
     r.add_argument("--max-new-tokens", type=int, help="Override the model config; added to the file name")

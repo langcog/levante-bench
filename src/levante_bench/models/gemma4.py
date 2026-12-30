@@ -84,6 +84,52 @@ class Gemma4Model(VLMModel):
         generated_ids = output_ids[:, input_len:]
         return self.processor.batch_decode(generated_ids, skip_special_tokens=True)[0]
 
+    def generate_chat(
+        self,
+        turns: list[dict],
+        max_new_tokens: int = 128,
+    ) -> str:
+        """Generate the next assistant turn from a multi-turn chat.
+
+        Each user turn is ``{"role": "user", "prompt_text": str, "image_paths": list[str]}``.
+        Each assistant turn is ``{"role": "assistant", "text": str}``.
+        Images are passed in the order they appear across turns.
+        """
+        if not getattr(self.processor, "chat_template", None):
+            raise RuntimeError("Gemma 4 chat template is required for multi-turn SDS")
+        messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+        pil_images: list = []
+        for turn in turns:
+            if turn["role"] == "user":
+                turn_images = load_pil_images(turn.get("image_paths")) or []
+                pil_images.extend(turn_images)
+                messages.append({
+                    "role": "user",
+                    "content": build_pil_content(turn["prompt_text"], turn_images or None),
+                })
+            elif turn["role"] == "assistant":
+                messages.append({"role": "assistant", "content": turn["text"]})
+            else:
+                raise ValueError(f"Unsupported chat role: {turn['role']}")
+        text = self.processor.apply_chat_template(
+            messages,
+            tokenize=False,
+            add_generation_prompt=True,
+        )
+        inputs = self.processor(
+            text=[text],
+            images=pil_images or None,
+            return_tensors="pt",
+            padding=True,
+        ).to(self.device)
+        input_len = inputs["input_ids"].shape[1]
+        with torch.no_grad():
+            output_ids = self.model.generate(
+                **inputs, do_sample=False, max_new_tokens=max_new_tokens
+            )
+        generated_ids = output_ids[:, input_len:]
+        return self.processor.batch_decode(generated_ids, skip_special_tokens=True)[0]
+
     def evaluate_trials_batch(self, trials: list[dict]) -> list[dict]:
         """Evaluate trials with batched tokenization/generation when possible.
 

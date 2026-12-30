@@ -67,6 +67,7 @@ def get_task_def(
                 cfg.get("mental_rotation_prompt_template"),
             )
         ),
+        prompt_template_id=_optional_text(overrides.get("prompt_template_id")),
         true_random_option_order=bool(
             overrides.get("true_random_option_order", cfg.get("true_random_option_order", False))
         ),

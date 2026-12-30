@@ -66,9 +66,10 @@ class MatrixReasoningDataset(VLMDataset):
                 )
             option_image_paths.append(str(path))
 
+        template_id = getattr(self.task_def, "prompt_template_id", None)
         prompt = render_prompt_template_for_row(
             "matrix-reasoning",
-            row,
+            {**row, "prompt_template_id": template_id} if template_id else row,
             prompt_language=self.prompt_language,
         )
         if not prompt:

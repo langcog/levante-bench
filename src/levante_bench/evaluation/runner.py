@@ -279,6 +279,9 @@ def run_eval(cfg: DictConfig) -> dict[str, Path]:
                 if true_random_option_order
                 else None
             )
+            if true_random_option_order and cfg.get("run_seeds"):
+                # Fixed seeds give compared conditions the same option orders.
+                run_seed = int(cfg.run_seeds[run_index - start_run_index])
             run_subdir = f"{run_index:04d}"
             model_dir = (
                 (

@@ -25,6 +25,16 @@ prompt_templates:
         {prompt_image} Wahle die beste Option, um die Lucke zu fullen. Antworte mit A, B, C oder D.
         A: {image1}; B: {image2}; C: {image3}; D: {image4}
 
+  blank_option.child_instructions:
+    description: >
+      Default prompt after the children's own text, word for word:
+      matrix-reasoning-instruct1, then matrix-reasoning-instruct2. English only.
+    template: >
+      We're going to show you a puzzle, and your job is to pick the best piece to complete the puzzle.
+      Let's get started! See this big puzzle? It's missing a piece! Which piece goes in the puzzle?
+      {prompt_image} Choose the best option to fill in the blank. Answer with A, B, C, or D.
+      A: {image1}; B: {image2}; C: {image3}; D: {image4}
+
 task_framings:
   TF1_minimal:
     description: "Manifest default — minimal instruction"

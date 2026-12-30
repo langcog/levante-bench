@@ -1,5 +1,5 @@
 # From repo root: Rscript scripts/analysis/plot_sds_chat_norestate.R
-# Same-different pair matching for the chat runs that do not show the cards again.
+# Same-different pair matching for the game-prompt chat runs that do not show the cards again.
 # Reads results/analysis/sds_by_params.csv from plot_sds_by_params.R.
 # The overall panel averages every step on a board, then averages boards.
 suppressPackageStartupMessages({
@@ -23,7 +23,7 @@ COLOURS <- c(
 
 scores <- read_csv(here("results", "analysis", "sds_by_params.csv"), show_col_types = FALSE)
 chat_scores <- scores |>
-  filter(prompt == "Chat, cards not shown again", !is.na(n_params_num))
+  filter(prompt == "Game prompt, cards not shown again", !is.na(n_params_num))
 
 boot_ci <- function(x) {
   quantile(replicate(1000, mean(sample(x, length(x), replace = TRUE))),
@@ -34,14 +34,17 @@ overall_boards <- bind_rows(
   read_csv(here("results", "analysis", "sds_pairs_boards.csv"), show_col_types = FALSE),
   read_csv(here("results", "analysis", "sds_pairs_chat_boards.csv"), show_col_types = FALSE)
 ) |>
-  filter(!str_detect(who, "-(clear|norepeat|notidentical|game|think|max)")) |>
+  filter(!str_detect(who, "-(clear|norepeat|notidentical|think|max|someway)")) |>
+  filter(who %in% c("children", "random") | str_detect(who, "game-distinct-chat-norestate")) |>
   mutate(
     prompt = case_when(
+      str_detect(who, "game-distinct-chat-norestate") ~ "Game prompt, cards not shown again",
       str_detect(who, "chat-norestate") ~ "Chat, cards not shown again",
       str_detect(who, "-chat$") ~ "Chat, cards shown again",
       TRUE ~ "Standard"
     ),
     model = case_when(
+      str_detect(who, "-game-distinct-chat-norestate$") ~ str_c(str_remove(who, "-game-distinct-chat-norestate$"), "-chat-norestate"),
       str_detect(who, "-distinct-chat-norestate$") ~ str_c(str_remove(who, "-distinct-chat-norestate$"), "-chat-norestate"),
       str_detect(who, "-chat-norestate$") ~ who,
       str_detect(who, "-distinct-chat$") ~ str_c(str_remove(who, "-distinct-chat$"), "-chat"),
@@ -65,7 +68,7 @@ overall <- overall_boards |>
 
 chat <- bind_rows(
   chat_scores,
-  filter(overall, prompt == "Chat, cards not shown again", !is.na(n_params_num))
+  filter(overall, prompt == "Game prompt, cards not shown again", !is.na(n_params_num))
 ) |>
   mutate(panel = factor(panel, names(PANELS)))
 children <- bind_rows(

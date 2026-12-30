@@ -1,0 +1,68 @@
+START --model gemini35_flash_lite --size flash-lite --prompt game --chat --chat-no-restate --orders 2 --device cpu --output results/analysis/sds_pairs_gemini35_flash_lite-flash-lite-game-chat-norestate_test.csv
+board 1/30
+board 2/30
+board 3/30
+board 4/30
+board 5/30
+board 6/30
+board 7/30
+board 8/30
+board 9/30
+board 10/30
+board 11/30
+board 12/30
+board 13/30
+board 14/30
+board 15/30
+board 16/30
+board 17/30
+board 18/30
+board 19/30
+board 20/30
+board 21/30
+board 22/30
+board 23/30
+board 24/30
+board 25/30
+board 26/30
+board 27/30
+board 28/30
+board 29/30
+board 30/30
+answers with two different cards: 100% of 180
+wrote results/analysis/sds_pairs_gemini35_flash_lite-flash-lite-game-chat-norestate_test.csv
+DONE --model gemini35_flash_lite --size flash-lite --prompt game --chat --chat-no-restate --orders 2 --device cpu --output results/analysis/sds_pairs_gemini35_flash_lite-flash-lite-game-chat-norestate_test.csv
+START --model gemini4_neon --size high --prompt game --chat --chat-no-restate --orders 2 --device cpu --output results/analysis/sds_pairs_gemini4_neon-high-game-chat-norestate_test.csv
+board 1/30
+board 2/30
+board 3/30
+board 4/30
+board 5/30
+board 6/30
+board 7/30
+board 8/30
+board 9/30
+board 10/30
+board 11/30
+board 12/30
+board 13/30
+board 14/30
+board 15/30
+board 16/30
+board 17/30
+board 18/30
+board 19/30
+board 20/30
+board 21/30
+board 22/30
+board 23/30
+board 24/30
+board 25/30
+board 26/30
+board 27/30
+board 28/30
+board 29/30
+board 30/30
+answers with two different cards: 100% of 180
+wrote results/analysis/sds_pairs_gemini4_neon-high-game-chat-norestate_test.csv
+DONE --model gemini4_neon --size high --prompt game --chat --chat-no-restate --orders 2 --device cpu --output results/analysis/sds_pairs_gemini4_neon-high-game-chat-norestate_test.csv

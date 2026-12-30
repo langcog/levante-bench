@@ -1,0 +1,110 @@
+# Troubleshooting
+
+Checked on 2026-12-30 unless noted. Problems with their own guide:
+[Aquila](../aquila-intermediate-runbook.md#5-known-issues-and-fixes),
+[Sherlock scheduling and recovery](../../scripts/sherlock/README.md#scheduling-and-recovery),
+[gcloud sign-in on WSL](../../.cursor/rules/gcloud-wsl-auth.mdc).
+
+## Tests
+
+### Three tests fail
+
+- **Symptom:** these fail on a clean copy of `sds` at `3d19be1`, and still do:
+  - `test_asset_version_resolution.py::test_detect_latest_bucket_version_prefers_v1_for_non_date_prefixes`
+  - `test_prompt_templates.py::test_vocab_dataset_uses_central_localized_frame_and_item_phrase`
+  - `test_prompt_templates.py::test_theory_of_mind_uses_itembank_translation_with_central_answer_suffix`
+- **Cause, not verified:** the first expects `v1` to be chosen, but the code raises an
+  error when it finds both `pilot` and `v1`. The other two expect Spanish wording that
+  differs from what is now rendered.
+- **Solution:** none yet. Don't count these as new failures.
+
+### A randomised test fails in the checkout but passes in a clean copy
+
+- **Symptom:** a test in `tests/test_parsing_fuzz.py` failed every time in the repo and
+  passed ten out of ten times in a fresh copy of the same code.
+- **Cause, verified:** Hypothesis saves failing examples in `.hypothesis/` and replays
+  them. Copying that folder into the clean copy made it fail there too.
+- **Solution:** treat it as a real bug found earlier, not as a flaky test.
+
+## Answer parsing
+
+### "B) ?a" was read as A (fixed)
+
+- **Cause, verified:** the check for a lone final letter ran before the check for a
+  leading answer.
+- **Rejected approach:** always trusting the first letter. Saved answers such as
+  `D.\nassistant\nA` and lists such as `A) red. B) blue. C` need the last one.
+- **Solution:** commit `bf4f4f7` (`48102c5` on `main`).
+- **Verification:** parser tests pass, and none of 1,161,053 saved answers changed.
+
+### Option-order seeds aren't in the task CSV
+
+- **Symptom:** `KeyError: 'option_order_seed'` when reading a task CSV.
+- **Solution:** read them from `cache/responses.json` in the same run folder. The run's
+  own seed is in `metadata.json`.
+
+## Commands and paths in older docs
+
+### `run-benchmark` and `run-workflow` point to missing scripts
+
+- **Cause, verified by reading the code:** `src/levante_bench/cli_workflows.py` calls
+  `scripts/run_benchmark_v1.py`, `scripts/run_smolvlmv2_*_eval.py`,
+  `scripts/run_tom_modal_eval.py` and `scripts/run_tom_robustness.py`. None are in this
+  checkout. The commands themselves weren't run.
+- **Also affected:** [benchmark_v1.md](../benchmark_v1.md) describes a protocol built on them.
+- **Solution:** use `run-eval` or an experiment file.
+
+### Documented files that moved or are missing
+
+| Documented path | Now |
+|---|---|
+| `scripts/download_levante_assets.py`, `scripts/download_levante_data.R`, `scripts/migrate_assets_to_versioned_bucket.py`, `scripts/validate_all.sh`, `scripts/validate_r.sh` | `scripts/data_prep/` |
+| `scripts/plot_results.py`, `scripts/list_benchmark_results.py`, `scripts/build_model_comparison_report.py` | `scripts/analysis/` |
+| `scripts/README.md` | `scripts/README_SCRIPTS.md` |
+| `configs/experiments/experiment.yaml`, `configs/experiments/aquila_vl.yaml` | Missing. Pick another file in `configs/experiments/` |
+| `scripts/build_math_prompts.py` | Missing |
+
+### `scripts/data_prep/validate_all.sh` runs from the wrong folder
+
+- **Cause, verified by reading the script:** it sets the project root to its parent
+  folder, which became `scripts/` when it moved. `validate_r.sh` does the same.
+- **Solution:** run pytest and ruff directly ([commands](architecture.md#commands)).
+
+### Docs that disagree with the code
+
+| Topic | Doc says | Code says |
+|---|---|---|
+| Assets bucket | `levante-assets-prod` ([releases.md](../releases.md)) | `levante-bench/corpus_data` (`config/defaults.py`) |
+| Default asset version | Today's date ([releases.md](../releases.md)) | `v1` (`download_levante_assets.py`) |
+| Default children's data version | `v1` ([README](../../README.md)) | `v3` (`download_levante_data.R`) |
+| JSON answer format | Instruction after the prompt only ([prompting doc](../prompting_and_parsing.md)) | Also before it (`LABEL_FORMAT_PREFIX` in `models/base.py`) |
+| Synthetic vocabulary | Not on `main` ([synthetic_vocab.md](../synthetic_vocab.md)) | Its loader and config are on `main`; the rest wasn't checked |
+
+## Sherlock
+
+### A new experiment file is rejected as untracked
+
+- **Symptom:** `specify a tracked --experiment FILE.yaml`.
+- **Cause:** the launcher only sends files Git knows about.
+- **Solution:** `git add -N FILE` is enough. It doesn't stage the contents.
+
+## Agent tools on the WSL workstation
+
+### Commands fail with `spawn .../cursorsandbox ENOENT`
+
+- **Symptom:** the message suggests the working folder is missing, but it exists.
+- **Cause, likely:** a helper program is missing from the editor's server install. The
+  search tool failed the same way, on its `rg` program.
+- **Solution:** run the command outside the sandbox, with the user's approval.
+
+## Template
+
+```markdown
+### Symptom in a few words
+
+- **Symptom:**
+- **Cause:** say whether it was verified
+- **Tried without success:**
+- **Solution:**
+- **Verification:** what was run, and when
+```

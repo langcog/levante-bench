@@ -1,0 +1,28 @@
+---
+description: Shared project knowledge and cross-thread continuity
+alwaysApply: true
+---
+
+# Shared project context
+
+Before substantial investigation or implementation:
+- Read docs/ai/INDEX.md.
+- Read the linked documents relevant to the task.
+- Consult the relevant task handoff, if one exists.
+- Reuse documented findings rather than repeating broad discovery.
+- Verify change-sensitive facts against the current code or environment.
+- If documentation conflicts with the code, identify the conflict explicitly.
+
+When making useful discoveries:
+- Record durable architecture facts in docs/ai/architecture.md.
+- Record decisions and their rationale in docs/ai/decisions.md.
+- Record non-obvious debugging findings in docs/ai/troubleshooting.md.
+- Include relevant file paths, commands, evidence, and verification date.
+- Distinguish verified facts from hypotheses.
+- Update existing entries rather than appending duplicates.
+- Never record credentials, tokens, or other secrets.
+
+Before finishing substantial work:
+- Update the relevant docs/ai/handoffs/<topic>.md.
+- Include status, changes, tests, unresolved issues, and next steps.
+- Keep updates concise and preserve unrelated information.

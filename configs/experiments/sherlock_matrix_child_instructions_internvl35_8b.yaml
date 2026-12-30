@@ -1,0 +1,21 @@
+# Matrix reasoning: current prompt against the same prompt after the children's instructions.
+# Both use the same ten option orders. Model settings follow internvl35_8b_multirun.yaml.
+models:
+  - name: internvl35
+    size: 8B
+    dtype: bfloat16
+    attn_implementation: sdpa
+    max_new_tokens: 128
+    use_json_format: false
+
+tasks: [matrix-reasoning]
+
+prompt_variants:
+  current: blank_option.default
+  child_instructions: blank_option.child_instructions
+
+batch_size: 4
+true_random_option_order: true
+slurm_run_label: false
+num_runs: 10
+run_seeds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]

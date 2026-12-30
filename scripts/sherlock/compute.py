@@ -174,6 +174,20 @@ def main(action, output, version, experiment):
             results = run_eval(cfg)
         if len(results) != cfg.num_runs:
             raise RuntimeError(f"Expected {cfg.num_runs} runs, got {len(results)}")
+    elif cfg.get("prompt_variants"):
+        # One task, several prompt templates, each in its own results folder.
+        if len(cfg.tasks) != 1 or not cfg.get("run_seeds"):
+            raise ValueError("prompt_variants needs one task and run_seeds")
+        results = {}
+        for name, template_id in cfg.prompt_variants.items():
+            variant = cfg.copy()
+            variant.output_dir = str(out / "eval" / name)
+            variant.task_overrides = {cfg.tasks[0]: {"prompt_template_id": template_id}}
+            for key, summary in run_eval(variant).items():
+                results[f"{name}:{key}"] = summary
+        expected = len(cfg.prompt_variants) * len(cfg.models) * cfg.num_runs
+        if len(results) != expected:
+            raise RuntimeError(f"Expected {expected} runs, got {len(results)}")
     else:
         results = run_eval(cfg)
     if len(results) < len(cfg.models):

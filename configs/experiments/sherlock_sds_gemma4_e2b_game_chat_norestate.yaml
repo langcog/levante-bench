@@ -1,0 +1,17 @@
+# Same-and-different pair matching for Gemma 4 E2B.
+# Two card orders, distinct pairs. Later turns stay in the chat and do not show the cards again.
+# Prompt wording follows the children's matching game.
+sds_pairs: true
+models:
+  - name: gemma4
+    size: E2B-it
+    dtype: bfloat16
+    attn_implementation: sdpa
+    max_new_tokens: 1024
+tasks: [same-different-selection]
+distinct: true
+orders: 2
+seed: 0
+prompt: game
+chat: true
+chat_no_restate: true

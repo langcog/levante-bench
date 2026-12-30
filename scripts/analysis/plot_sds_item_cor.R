@@ -2,7 +2,7 @@
 # Figure 4 analog for SDS pair matching: correlation between model accuracy
 # and children's item easiness. SDS has no IRT difficulty, so easiness is the
 # proportion of children who got that board and step right.
-# Uses the chat runs that do not show the cards again.
+# Uses the game-prompt chat runs that do not show the cards again.
 suppressPackageStartupMessages({
   library(here)
   library(tidyverse)
@@ -22,21 +22,24 @@ COLOURS <- c(
 
 scores <- read_csv(here("results", "analysis", "sds_by_params.csv"), show_col_types = FALSE)
 meta <- scores |>
-  filter(prompt == "Chat, cards not shown again") |>
+  filter(prompt == "Game prompt, cards not shown again") |>
   distinct(model, model_class, n_params, n_params_num)
 
 boards <- bind_rows(
   read_csv(here("results", "analysis", "sds_pairs_boards.csv"), show_col_types = FALSE),
   read_csv(here("results", "analysis", "sds_pairs_chat_boards.csv"), show_col_types = FALSE)
 ) |>
-  filter(!str_detect(who, "-(clear|norepeat|notidentical|game|think|max)")) |>
+  filter(!str_detect(who, "-(clear|norepeat|notidentical|think|max|someway)")) |>
+  filter(who %in% c("children", "random") | str_detect(who, "game-distinct-chat-norestate")) |>
   mutate(
     prompt = case_when(
+      str_detect(who, "game-distinct-chat-norestate") ~ "Game prompt, cards not shown again",
       str_detect(who, "chat-norestate") ~ "Chat, cards not shown again",
       str_detect(who, "-chat$") ~ "Chat, cards shown again",
       TRUE ~ "Standard"
     ),
     model = case_when(
+      str_detect(who, "-game-distinct-chat-norestate$") ~ str_c(str_remove(who, "-game-distinct-chat-norestate$"), "-chat-norestate"),
       str_detect(who, "-distinct-chat-norestate$") ~ str_c(str_remove(who, "-distinct-chat-norestate$"), "-chat-norestate"),
       str_detect(who, "-chat-norestate$") ~ who,
       str_detect(who, "-distinct-chat$") ~ str_c(str_remove(who, "-distinct-chat$"), "-chat"),
@@ -53,7 +56,7 @@ easiness <- boards |>
   transmute(board, step, easiness = right)
 
 items <- boards |>
-  filter(prompt == "Chat, cards not shown again") |>
+  filter(prompt == "Game prompt, cards not shown again") |>
   inner_join(easiness, by = c("board", "step")) |>
   inner_join(meta, by = "model")
 

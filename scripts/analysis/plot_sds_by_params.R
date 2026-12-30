@@ -45,6 +45,7 @@ sizes <- googlesheets4::read_sheet(
 
 # Chat runs are full 30-board files kept under a _test name, so compare skips them.
 # sds_pairs_chat_boards.csv is scored with the same right/repeat rule.
+# Game-prompt runs are the chat overlay on this figure.
 chat_boards <- read_csv(here("results", "analysis", "sds_pairs_chat_boards.csv"),
                         show_col_types = FALSE)
 
@@ -53,14 +54,17 @@ boards <- bind_rows(
   read_csv(here("results", "analysis", "sds_pairs_boards.csv"), show_col_types = FALSE),
   chat_boards
 ) |>
-  filter(!str_detect(who, "-(clear|norepeat|notidentical|game|think|max)")) |>
+  filter(!str_detect(who, "-(clear|norepeat|notidentical|think|max|someway)")) |>
+  filter(!str_detect(who, "chat") | str_detect(who, "game-distinct-chat-norestate")) |>
   mutate(
     prompt = case_when(
+      str_detect(who, "game-distinct-chat-norestate") ~ "Game prompt, cards not shown again",
       str_detect(who, "chat-norestate") ~ "Chat, cards not shown again",
       str_detect(who, "-chat$") ~ "Chat, cards shown again",
       TRUE ~ "Standard"
     ),
     model = case_when(
+      str_detect(who, "-game-distinct-chat-norestate$") ~ str_c(str_remove(who, "-game-distinct-chat-norestate$"), "-chat-norestate"),
       str_detect(who, "-distinct-chat-norestate$") ~ str_c(str_remove(who, "-distinct-chat-norestate$"), "-chat-norestate"),
       str_detect(who, "-chat-norestate$") ~ who,
       str_detect(who, "-distinct-chat$") ~ str_c(str_remove(who, "-distinct-chat$"), "-chat"),
@@ -115,7 +119,7 @@ p <- ggplot(by_model, aes(log10(n_params_num), accuracy)) +
   # Figure 2's panel shape and x-axis range, a little wider on the right for Gemini 4 Neon.
   coord_cartesian(xlim = c(8.4, 12.55), ylim = c(0, 1)) +
   scale_colour_manual(values = COLOURS, limits = names(COLOURS)) +
-  scale_shape_manual(values = c("Chat, cards shown again" = 1, "Chat, cards not shown again" = 17)) +
+  scale_shape_manual(values = c("Game prompt, cards not shown again" = 17, "Chat, cards shown again" = 1, "Chat, cards not shown again" = 17)) +
   labs(x = "Log parameters", y = "Accuracy", col = "Model class", shape = "Prompt") +
   theme_bw() +
   theme(panel.grid = element_blank(), aspect.ratio = 187 / 202)

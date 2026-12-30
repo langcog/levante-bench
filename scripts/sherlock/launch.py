@@ -68,16 +68,22 @@ SDS_PAIR_EXPERIMENTS = {
     "sherlock_sds_qwen35_27b_think2048.yaml",
     "sherlock_sds_gemma4_26b.yaml",
     "sherlock_sds_gemma4_26b_chat_norestate.yaml",
+    "sherlock_sds_gemma4_26b_game_chat_norestate.yaml",
     "sherlock_sds_gemma4_31b_chat_norestate.yaml",
+    "sherlock_sds_gemma4_31b_game_chat_norestate.yaml",
     "sherlock_sds_qwen35_27b_chat_norestate.yaml",
+    "sherlock_sds_qwen35_27b_game_chat_norestate.yaml",
     "sherlock_sds_internvl35_8b.yaml",
     "sherlock_sds_internvl35_14b.yaml",
     "sherlock_sds_internvl35_38b.yaml",
     "sherlock_sds_internvl35_8b_chat_norestate.yaml",
     "sherlock_sds_internvl35_14b_chat_norestate.yaml",
+    "sherlock_sds_internvl35_14b_game_chat_norestate.yaml",
     "sherlock_sds_internvl35_38b_chat_norestate.yaml",
+    "sherlock_sds_internvl35_38b_game_chat_norestate.yaml",
     "sherlock_sds_ministral_14b.yaml",
     "sherlock_sds_ministral_14b_chat_norestate.yaml",
+    "sherlock_sds_ministral_14b_game_chat_norestate.yaml",
     "sherlock_sds_molmo2_7b.yaml",
 }
 LARGE_EXPERIMENTS.update(SDS_PAIR_EXPERIMENTS)
@@ -430,8 +436,10 @@ def main():
         elif a.experiment in SDS_PAIR_EXPERIMENTS and a.experiment not in {
             "sherlock_sds_qwen35_27b.yaml",
             "sherlock_sds_qwen35_27b_chat_norestate.yaml",
+            "sherlock_sds_qwen35_27b_game_chat_norestate.yaml",
             "sherlock_sds_gemma4_31b.yaml",
             "sherlock_sds_gemma4_31b_chat_norestate.yaml",
+            "sherlock_sds_gemma4_31b_game_chat_norestate.yaml",
         }:
             # Two card orders: Gemma 4 31B took 44 minutes for ten.
             minutes = 180

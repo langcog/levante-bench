@@ -1,0 +1,18 @@
+# Same-and-different pair matching for Gemma 4 31B.
+# Ten card orders, distinct pairs. Later turns stay in the chat and do not show the cards again.
+# Prompt wording follows the children's matching game.
+sds_pairs: true
+models:
+  - name: gemma4
+    size: 31B-it
+    dtype: bfloat16
+    attn_implementation: sdpa
+    max_new_tokens: 1024
+    thinking_budget: 512
+tasks: [same-different-selection]
+distinct: true
+orders: 10
+seed: 0
+prompt: game
+chat: true
+chat_no_restate: true

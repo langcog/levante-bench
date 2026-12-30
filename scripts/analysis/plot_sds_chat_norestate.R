@@ -34,7 +34,7 @@ overall_boards <- bind_rows(
   read_csv(here("results", "analysis", "sds_pairs_boards.csv"), show_col_types = FALSE),
   read_csv(here("results", "analysis", "sds_pairs_chat_boards.csv"), show_col_types = FALSE)
 ) |>
-  filter(!str_detect(who, "-(clear|norepeat|notidentical|think|max)")) |>
+  filter(!str_detect(who, "-(clear|norepeat|notidentical|game|think|max)")) |>
   mutate(
     prompt = case_when(
       str_detect(who, "chat-norestate") ~ "Chat, cards not shown again",

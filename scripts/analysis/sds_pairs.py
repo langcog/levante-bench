@@ -17,6 +17,7 @@ Run from the repo root:
   python scripts/analysis/sds_pairs.py run --model internvl35 --size 4B --prompt clear
   python scripts/analysis/sds_pairs.py run --model internvl35 --size 4B --prompt norepeat
   python scripts/analysis/sds_pairs.py run --model ministral --size 8B --distinct --prompt notidentical
+  python scripts/analysis/sds_pairs.py run --model gemma4 --size E4B-it --distinct --prompt game --chat --chat-no-restate
   python scripts/analysis/sds_pairs.py compare
 
 `run` needs a GPU and data/assets, and writes
@@ -49,6 +50,17 @@ CLEAR_ANSWER = (
     'Respond only with a JSON object: {"cards": ["<letter>", "<letter>"], "reason": "<short reason>"}. '
     "The two letters must be different cards, such as A and C. Never name the same card twice."
 )
+# Based on the children's en-US script (production, December 2026), with two changes:
+# - Four cards: the item bank's "make three matches"; the recorded line says "find two cards that are the same".
+# - Later turns: "in a different way", as in the older item bank; the current script says "in a new way".
+GAME_INTRO = "This is the matching game. In this game, you're going to choose sets of cards that match in some way."
+GAME_JOB = {
+    3: "Now you're going to see three cards, and your job is to make two matches.",
+    4: "Now you're going to see four cards, and your job is to make three matches.",
+    5: "Now you're going to see five cards, and your job is to make four matches.",
+}
+GAME_FIRST = "Choose two cards that are the same in one way to make a match."
+GAME_LATER = "Choose two cards that are the same in a different way to make a match."
 
 
 def bank_boards(version: str = "v1") -> list[tuple[str, ...]]:
@@ -60,6 +72,11 @@ def bank_boards(version: str = "v1") -> list[tuple[str, ...]]:
 
 def make_prompt(n_cards: int, chosen: list[str], prompt: str = "default") -> str:
     cards = "; ".join(f"{LETTERS[i]}: <image{i + 1}>" for i in range(n_cards))
+    if prompt == "game":
+        intro = f"{GAME_INTRO} {GAME_JOB[n_cards]}\n\n{cards}\n"
+        if not chosen:
+            return f"{intro}{GAME_FIRST}\n\n{ANSWER}"
+        return f"{intro}You already chose: {'; '.join(chosen)}.\n{GAME_LATER}\n\n{ANSWER}"
     if prompt == "norepeat":
         if not chosen:
             return f"Here are {n_cards} cards. {cards}\nChoose two cards that are the same.\n\n{ANSWER}"
@@ -92,15 +109,21 @@ def make_prompt(n_cards: int, chosen: list[str], prompt: str = "default") -> str
     )
 
 
-def make_chat_prompt(n_cards: int, step: int, restate_cards: bool = True) -> str:
+def make_chat_prompt(n_cards: int, step: int, restate_cards: bool = True, prompt: str = "default") -> str:
     """Later chat turns do not restate the earlier choice.
 
     If restate_cards is false, later turns also omit the card list and images.
+    The "game" prompt introduces the game on the first turn only.
     """
     ask = "Choose two cards that are the same." if step == 1 else "Choose two cards that are the same in a different way."
+    if prompt == "game":
+        ask = GAME_FIRST if step == 1 else GAME_LATER
     if step > 1 and not restate_cards:
         return f"{ask}\n\n{ANSWER}"
     cards = "; ".join(f"{LETTERS[i]}: <image{i + 1}>" for i in range(n_cards))
+    if prompt == "game":
+        intro = f"{GAME_INTRO} {GAME_JOB[n_cards]}\n\n" if step == 1 else ""
+        return f"{intro}{cards}\n{ask}\n\n{ANSWER}"
     return f"Here are {n_cards} cards. {cards}\n{ask}\n\n{ANSWER}"
 
 
@@ -166,8 +189,8 @@ def cmd_run(args: argparse.Namespace) -> None:
     extra += f"-max{args.max_new_tokens}" if args.max_new_tokens is not None else ""
     if getattr(args, "chat", False) and not hasattr(model, "generate_chat"):
         raise SystemExit(f"{args.model} has no generate_chat()")
-    if getattr(args, "chat", False) and args.prompt != "default":
-        raise SystemExit("--chat is only wired for the default prompt")
+    if getattr(args, "chat", False) and args.prompt not in ("default", "game"):
+        raise SystemExit("--chat is only wired for the default and game prompts")
     if getattr(args, "chat_no_restate", False) and not getattr(args, "chat", False):
         raise SystemExit("--chat-no-restate requires --chat")
     tag = f"{args.model}-{args.size}{extra}{'_test' if args.max_boards else ''}"
@@ -184,7 +207,7 @@ def cmd_run(args: argparse.Namespace) -> None:
             for step in range(1, STEPS[len(board)] + 1):
                 if getattr(args, "chat", False):
                     restate = not getattr(args, "chat_no_restate", False) or step == 1
-                    prompt_text = make_chat_prompt(len(cards), step, restate_cards=restate)
+                    prompt_text = make_chat_prompt(len(cards), step, restate_cards=restate, prompt=args.prompt)
                     chat_turns.append({
                         "role": "user",
                         "prompt_text": prompt_text,
@@ -341,7 +364,7 @@ def main() -> None:
     r.add_argument("--orders", type=int, default=2, help="Random card orders per board (10 in runs up to 2026-12-28)")
     r.add_argument("--max-boards", type=int, help="For a quick test")
     r.add_argument("--seed", type=int, default=0)
-    r.add_argument("--prompt", choices=("default", "clear", "norepeat", "notidentical"), default="default")
+    r.add_argument("--prompt", choices=("default", "clear", "norepeat", "notidentical", "game"), default="default")
     r.add_argument("--chat", action="store_true", help="Keep earlier SDS turns in the chat instead of restarting")
     r.add_argument("--chat-no-restate", action="store_true", help="On later chat turns, do not show or restate the cards")
     r.add_argument("--distinct", action="store_true", help="Block one card twice, as the children's game does")

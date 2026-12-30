@@ -372,6 +372,12 @@ def main():
         minutes = 60 if a.split_runs or str(a.experiment).endswith(("_baseline.yaml", "_forced.yaml")) else 360
     if a.action == "eval" and a.experiment in QWEN9B_MINUTES:
         minutes = QWEN9B_MINUTES[a.experiment]
+    if (
+        a.action == "eval"
+        and (a.experiment or "").startswith("sherlock_math_fix_")
+        and (a.experiment or "").endswith("_egma-math.yaml")
+    ):
+        minutes = 240
     opts = ["sbatch", "--parsable", "--job-name=lb-" + a.action, f"--time={minutes}"]
     if a.split_runs:
         opts.append("--array=1-10")

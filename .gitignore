@@ -5,6 +5,7 @@
 /data/assets/*
 !/data/assets/manifest.csv
 .tmp/
+/tmp-chat-sync/
 .secrets
 .env
 .env.*

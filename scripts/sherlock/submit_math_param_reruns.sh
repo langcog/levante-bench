@@ -1,6 +1,6 @@
 #!/bin/bash
 set -u
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 SNAP="${1:?snapshot}"
 LOG=logs/submit_math_param_reruns.log
 mkdir -p logs

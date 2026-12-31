@@ -16,7 +16,10 @@ node_modules/
 # Generated evaluation artifacts
 /results/
 /results_test_*/
-/results_test_*.log
+/*.log
+/logs/*
+# Sherlock job IDs, read by scripts/analysis/publish_qwen_fix.py
+!/logs/qwen_fix_jobs_2026-12-31.tsv
 /scripts/results/
 /scripts/new_vocab_assets/
 /local_data/

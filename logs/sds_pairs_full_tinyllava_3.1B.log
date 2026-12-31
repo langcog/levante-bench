@@ -1,37 +1,0 @@
-`torch_dtype` is deprecated! Use `dtype` instead!
-[tinyllava/TinyLLaVA-Phi-2-SigLIP-3.1B] attn_implementation='flash_attention_2' unavailable; falling back to 'eager' (ImportError: FlashAttention2 has been toggled on, but it cannot be used due to the following error: the package flash_attn seems to be not installed. Please refer to the documentation of https://huggingface.co/docs/transformers/perf_infer_gpu_one#flashattention-2 to install Flash Attention 2.)
-Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:06<00:06,  6.14s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:08<00:00,  4.04s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:08<00:00,  4.35s/it]
-The following generation flags are not valid and may be ignored: ['temperature']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
-The attention mask is not set and cannot be inferred from input because pad token is same as eos token. As a consequence, you may observe unexpected behavior. Please pass your input's `attention_mask` to obtain reliable results.
-board 1/30
-board 2/30
-board 3/30
-board 4/30
-board 5/30
-board 6/30
-board 7/30
-board 8/30
-board 9/30
-board 10/30
-board 11/30
-board 12/30
-board 13/30
-board 14/30
-board 15/30
-board 16/30
-board 17/30
-board 18/30
-board 19/30
-board 20/30
-board 21/30
-board 22/30
-board 23/30
-board 24/30
-board 25/30
-board 26/30
-board 27/30
-board 28/30
-board 29/30
-board 30/30
-answers with two different cards: 100% of 900
-wrote /home/djc/levante/levante-bench/results/analysis/sds_pairs_tinyllava-3.1B-distinct.csv

@@ -1,35 +1,0 @@
-Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
-[google/gemma-4-E2B-it] attn_implementation='flash_attention_2' unavailable; falling back to 'sdpa' (ImportError: FlashAttention2 has been toggled on, but it cannot be used due to the following error: the package for FlashAttention2 doesn't seem to be installed.)
-Loading weights:   0%|          | 0/1951 [00:00<?, ?it/s]Loading weights:   5%|▌         | 107/1951 [00:00<00:01, 924.85it/s]Loading weights:  10%|█         | 200/1951 [00:00<00:02, 600.22it/s]Loading weights:  15%|█▌        | 300/1951 [00:00<00:02, 689.02it/s]Loading weights:  19%|█▉        | 375/1951 [00:00<00:02, 614.43it/s]Loading weights:  24%|██▍       | 475/1951 [00:00<00:02, 715.25it/s]Loading weights:  28%|██▊       | 552/1951 [00:00<00:02, 639.65it/s]Loading weights:  32%|███▏      | 632/1951 [00:00<00:01, 673.19it/s]Loading weights:  38%|███▊      | 744/1951 [00:01<00:02, 576.27it/s]Loading weights:  41%|████▏     | 807/1951 [00:02<00:06, 178.52it/s]Loading weights:  44%|████▎     | 852/1951 [00:02<00:07, 137.54it/s]Loading weights:  45%|████▌     | 886/1951 [00:03<00:09, 117.44it/s]Loading weights:  47%|████▋     | 912/1951 [00:04<00:12, 81.13it/s] Loading weights:  48%|████▊     | 931/1951 [00:04<00:14, 71.75it/s]Loading weights:  48%|████▊     | 946/1951 [00:04<00:13, 71.82it/s]Loading weights:  49%|████▉     | 959/1951 [00:05<00:13, 71.73it/s]Loading weights:  50%|████▉     | 970/1951 [00:05<00:13, 73.37it/s]Loading weights:  51%|█████     | 992/1951 [00:05<00:10, 89.59it/s]Loading weights:  52%|█████▏    | 1006/1951 [00:05<00:10, 90.74it/s]Loading weights:  52%|█████▏    | 1022/1951 [00:05<00:11, 83.67it/s]Loading weights:  53%|█████▎    | 1033/1951 [00:05<00:12, 75.18it/s]Loading weights:  53%|█████▎    | 1042/1951 [00:06<00:12, 75.31it/s]Loading weights:  56%|█████▋    | 1099/1951 [00:06<00:05, 167.51it/s]Loading weights:  60%|██████    | 1177/1951 [00:06<00:02, 285.62it/s]Loading weights:  63%|██████▎   | 1231/1951 [00:06<00:02, 326.69it/s]Loading weights:  68%|██████▊   | 1325/1951 [00:06<00:01, 470.05it/s]Loading weights:  78%|███████▊  | 1513/1951 [00:06<00:00, 823.27it/s]Loading weights:  89%|████████▉ | 1735/1951 [00:06<00:00, 1144.48it/s]Loading weights:  95%|█████████▌| 1860/1951 [00:06<00:00, 1027.09it/s]Loading weights: 100%|██████████| 1951/1951 [00:06<00:00, 279.75it/s] 
-board 1/30
-board 2/30
-board 3/30
-board 4/30
-board 5/30
-board 6/30
-board 7/30
-board 8/30
-board 9/30
-board 10/30
-board 11/30
-board 12/30
-board 13/30
-board 14/30
-board 15/30
-board 16/30
-board 17/30
-board 18/30
-board 19/30
-board 20/30
-board 21/30
-board 22/30
-board 23/30
-board 24/30
-board 25/30
-board 26/30
-board 27/30
-board 28/30
-board 29/30
-board 30/30
-answers with two different cards: 100% of 900
-wrote /home/djc/levante/levante-bench/results/analysis/sds_pairs_gemma4-E2B-it-distinct.csv

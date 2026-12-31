@@ -55,16 +55,16 @@ boards <- bind_rows(
   chat_boards
 ) |>
   filter(!str_detect(who, "-(clear|norepeat|notidentical|think|max|someway)")) |>
-  filter(!str_detect(who, "chat") | str_detect(who, "game-distinct-chat-norestate")) |>
+  filter(!str_detect(who, "chat") | str_detect(who, "game-(distinct-)?chat-norestate")) |>
   mutate(
     prompt = case_when(
-      str_detect(who, "game-distinct-chat-norestate") ~ "Game prompt, cards not shown again",
+      str_detect(who, "game-(distinct-)?chat-norestate") ~ "Game prompt, cards not shown again",
       str_detect(who, "chat-norestate") ~ "Chat, cards not shown again",
       str_detect(who, "-chat$") ~ "Chat, cards shown again",
       TRUE ~ "Standard"
     ),
     model = case_when(
-      str_detect(who, "-game-distinct-chat-norestate$") ~ str_c(str_remove(who, "-game-distinct-chat-norestate$"), "-chat-norestate"),
+      str_detect(who, "-game-(distinct-)?chat-norestate$") ~ str_c(str_remove(who, "-game-(distinct-)?chat-norestate$"), "-chat-norestate"),
       str_detect(who, "-distinct-chat-norestate$") ~ str_c(str_remove(who, "-distinct-chat-norestate$"), "-chat-norestate"),
       str_detect(who, "-chat-norestate$") ~ who,
       str_detect(who, "-distinct-chat$") ~ str_c(str_remove(who, "-distinct-chat$"), "-chat"),

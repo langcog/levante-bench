@@ -47,21 +47,23 @@ objects matched locally, and `results/v1-1/qwen_fix/` was gone.
   in the bucket, with matching checksums. Most were already there. 47 more went to
   `results/v1-1/v1/`. All December Qwen3.5 German and Spanish runs went to
   `results/v1-1/qwen_thinking_bug/`; don't use them for new analyses.
-- The local `results/v1` copies are deleted. **The bucket's `results/v1` copies are
-  still there** until the dashboard change in `api/results-report.js` is deployed;
-  the live version reads only `results/v1`.
+- The `results/v1` copies are deleted, locally and in the bucket. The bucket keeps
+  deleted objects for 7 days. The names and generations needed to restore them are
+  in the local `results/v1-1/deleted_from_bucket_v1.txt`, and old and new paths in
+  `results/v1-1/moved_from_v1.json`.
+- The dashboard was deployed the same day and reads `v1-1` first. Qwen 4B German and
+  Spanish are off it until their thinking-fix runs are in `results/v1-1/v1/`.
+- The Vercel project is not connected to GitHub, so pushing does not deploy. Deploy
+  with `vercel deploy --prod` from a clean export of `main`.
 - Left in `results/v1`: two partial runs made in May (`rtx3090-2026-05-*`) and 174
   later edits to paper-era folders, mostly `metadata.json`.
 - `analyses.qmd`, `plot_accuracy_by_params.R`, `language_correlations.R` and
   `shared_errors.py` read `v1-1` first. `language_correlations.R` leaves out Qwen 9B
   and 27B until their thinking-fix runs arrive.
-- Don't copy bucket `results/v1` back to a local folder before the bucket cleanup.
+- Other checkouts may still have the moved files in their local `results/v1`. Don't
+  sync those folders back to the bucket.
 
 ## Next
-
-After the dashboard is deployed, delete the moved files from the bucket's
-`results/v1`, checking each checksum against `results/v1-1` first. The list is in
-the local `results/v1-1/moved_from_v1.json` (old path, new path, checksum).
 
 Fetch and check later Qwen 4B/9B/27B thinking-fix jobs, then copy the
 verified runs into `results/v1-1/v1/`. Leave `results/v1` unchanged.

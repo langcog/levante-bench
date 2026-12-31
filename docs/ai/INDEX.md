@@ -27,6 +27,8 @@ dashboard shows results. See the [README](../../README.md).
   - [Matrix reasoning with children's instructions](handoffs/matrix-reasoning-child-instructions.md)
   - [Math prompt rerun](handoffs/math-prompt-rerun.md)
   - [Stories with scene pictures](handoffs/stories-scene-images.md)
+  - [Qwen paper rerun](handoffs/qwen-fix-rerun.md)
+  - [Curated results/v1-1](handoffs/v1-1-known-good.md)
 
 ## Where to look
 

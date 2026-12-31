@@ -33,10 +33,15 @@ plus 10 random runs in each language, from
 `scripts/run_math_fix_internvl35_2b_3090.sh`. Output is
 `results/v1_math_fix_runs/v1/` there; logs are
 `logs/math_fix_internvl35_2b_{de,es,en}.log`. Next: check for unreadable
-answers, copy to `results/v1_math_fix/internvl35-2B*/{baseline,0001..0010}`,
-replacing the single run in each, then upload. The local
+answers, copy to
+`results/v1-1/v1_math_fix/internvl35-2B*/{baseline,0001..0010}`, replacing the
+single run in each, then upload. The local
 `v1_math_fix/internvl35-2B-de/0001` is a mismatched 128-token run; it is not in
-the bucket. Leave `results/v1` unchanged. Every other model still has one run.
+the bucket. Leave `results/v1` unchanged. Every other model still has one true-random run, stored as `0001`.
+Those solo runs are not baselines. Fixed-order math baselines and ten
+additional random runs were submitted on 2026-12-31. InternVL 2B stays
+on the Decimate `mathfix` job, which already writes a fixed-order
+baseline plus random runs.
 
 ## Scope
 

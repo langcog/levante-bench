@@ -7,7 +7,8 @@
 # English asks for JSON and German/Spanish for a letter, as in the paper.
 #
 # Output: results/v1_math_fix_runs/v1/internvl35-2B[-de|-es]/ (baseline files at
-# the top, random runs in 0001..0010). Copy to results/v1_math_fix/ once checked.
+# the top, random runs in 0001..0010). Once checked, copy to
+# results/v1-1/v1_math_fix/. Don't add them to results/v1.
 #
 # Usage, from the repo root: bash scripts/run_math_fix_internvl35_2b_3090.sh
 

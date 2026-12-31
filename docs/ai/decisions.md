@@ -45,8 +45,16 @@ Rationale: it is the latest public release. The unified dataset is refreshed mor
 often and is the default for internal QA.
 Source: [releases.md](../releases.md).
 
+**`v1` means what the paper used. Everything newer goes in `v1-1`.** Change `v1`
+only where it differs from the paper. Applies to results and children's data.
+`v1-1` also has copies of paper runs, so analyses read each model folder from
+`results/v1-1/v1/` if it is there and from `results/v1/` otherwise. Never pool both.
+Decided by David, 2026-12-31. See [v1-1](handoffs/v1-1-known-good.md).
+
 **`data/responses/v1/` is frozen**, and the download script refuses to overwrite it.
-Rationale: not recorded. Source: [releases.md](../releases.md).
+Rationale: not recorded. Source: [releases.md](../releases.md). One exception,
+2026-12-31: the vocabulary model was replaced to match the paper
+([troubleshooting](troubleshooting.md)).
 
 **`shared/persona/` is the only source for the child persona.** levante-qa copies it.
 Rationale: the trial data and the generator are in this repo.

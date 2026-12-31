@@ -70,9 +70,10 @@ read_task <- function(path, model, run_id, task) {
     mutate(model = model, run_id = run_id, task = task)
 }
 
-# GPT 5.3 is stored outside results/v1 on this machine.
+# v1-1 has the newer runs; v1 has the paper's, for models not yet in v1-1.
 runs <- models |>
-  mutate(dir = here("results", ifelse(model == "gpt53", "v1_additional_models", "v1"), model)) |>
+  mutate(dir = here("results", "v1-1", "v1", model),
+         dir = ifelse(dir.exists(dir), dir, here("results", "v1", model))) |>
   select(model, dir) |>
   pmap(\(model, dir) {
     files <- list.files(dir, pattern = "\\.csv$", recursive = TRUE)

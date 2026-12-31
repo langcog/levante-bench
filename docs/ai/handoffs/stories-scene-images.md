@@ -17,11 +17,11 @@ Qwen3.5 9B run, environment `56563936`, snapshot `run.fhuJE91eba`, profile
 `80gb`. Fetched to `~/levante-sherlock-results/57579729/`. All 37 answers
 parsed.
 
-A same-seed follow-up is job `57581871`: ten English Qwen3.5 9B
-runs with the paper option-order seeds, snapshot `run.Dp5OWyAA9p`, same
-environment and profile. On 2026-12-31 it had restarted once and was
-PENDING with reason BeginTime. Results are unpublished, so scores stay
-out of this file.
+A same-seed follow-up finished as job `57581871` with COMPLETED and exit 0:
+English Qwen3.5 9B, paper option-order seeds, snapshot `run.Dp5OWyAA9p`,
+same environment and profile. Fetched to `~/levante-sherlock-results/57581871/`.
+Owners preempted the job twice. Match finished runs by `run_seed`, not folder
+number. Results are unpublished, so scores stay out of this file.
 
 ## What changed
 
@@ -49,7 +49,5 @@ The paper adapter still sends only the answer pictures. Verified on 2026-12-31:
 
 ## Next steps
 
-1. Fetch job `57581871` after COMPLETED and exit 0, then compare with the
-   ten paper Qwen3.5 9B Stories runs.
-2. Another model would still be needed before treating this as a paper result.
-3. Commit only if asked, and leave unrelated math-rerun files out.
+1. Another model would still be needed before treating this as a paper result.
+2. Commit only if asked, and leave unrelated math-rerun files out.

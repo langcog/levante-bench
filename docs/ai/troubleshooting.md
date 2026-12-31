@@ -37,6 +37,18 @@ Checked on 2026-12-31 unless noted. Problems with their own guide:
 - **Solution:** commit `bf4f4f7` (`48102c5` on `main`).
 - **Verification:** parser tests pass, and none of 1,161,053 saved answers changed.
 
+### Preempted multi-run evals can shift `run_seeds`
+
+- **Symptom:** a ten-run job with `run_seeds` finishes with folders `0001`
+  through `0011`, and folder `0001` has metadata but no task CSV.
+- **Cause, verified 2026-12-31 on Sherlock job `57581871`:** owners preempted
+  the job after `0001` had a folder. On restart, `_next_run_index` started at
+  `0002`, then `run_eval` still requested `num_runs` more runs. Seed lookup
+  uses `run_index - start_run_index`, so later folders received the earlier
+  seeds.
+- **Solution:** match finished runs by `metadata.json` `run_seed`, and ignore
+  incomplete folders. Do not compare by folder number after a preemption.
+
 ### Stories corpus reuses three item UIDs
 
 - **Symptom:** a scene-image adapter keyed only by `item_uid` misses
@@ -122,10 +134,12 @@ Checked on 2026-12-31 unless noted. Problems with their own guide:
   `vocab.rds`, so the correction never reached `v1`. The other five model files
   are identical in `v1` and `v2`. The paper's Figure 4 used the English model.
 - **Solution:** the script now writes `<task>.rds.source` and downloads again
-  when the source differs or is missing. The frozen `v1` files are **not yet
-  replaced**; `data/responses/v2/irt_models/` has the English model. The public
-  `responses_manifests/v1/manifests/responses_by_ability_all.parquet` has the
-  same problem in its vocabulary rows.
+  when the source differs or is missing. The six affected `v1` files on the WSL
+  workstation were replaced on 2026-12-31 using the model from `v2`; the old ones
+  are in `data/responses/v1_spanish_vocab_backup/`. Other machines may still have
+  the Spanish model. The public
+  `responses_manifests/v1/manifests/responses_by_ability_all.parquet` was
+  corrected the same day; only its vocabulary rows changed.
 
 ## Sherlock
 

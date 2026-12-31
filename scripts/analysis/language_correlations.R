@@ -1,17 +1,19 @@
 # From repo root: Rscript scripts/analysis/language_correlations.R
 # Extend analyses.qmd ("Other langs") with Pearson r across models.
-root <- "results/v1"
+# v1-1 has the newer runs; v1 has the paper's, for models not yet in v1-1.
+roots <- c("results/v1-1/v1", "results/v1")
 tasks <- c("egma-math", "matrix-reasoning", "mental-rotation",
            "theory-of-mind", "trog", "vocab")
 previous <- c("gemini_pro", paste0("internvl35-", c(1, 2, 4, 8, 14), "B"),
               "qwen35-0.8B", "qwen35-2B", "smolvlm2-256M", "smolvlm2-500M",
               "smolvlm2-2.2B")
-december <- c("gemma4-26B-A4B-it", "gemma4-31B-it", "internvl35-38B",
-              "qwen35-27B", "qwen35-9B")
+# Add qwen35-9B and qwen35-27B back once their thinking-fix runs are in v1-1.
+december <- c("gemma4-26B-A4B-it", "gemma4-31B-it", "internvl35-38B")
 
 read_runs <- function(model, lang) {
   folder <- if (lang == "en") model else paste0(model, "-", lang)
-  path <- file.path(root, folder)
+  path <- file.path(roots, folder)
+  path <- path[dir.exists(path)][1]
   files <- list.files(path, pattern = "\\.csv$", recursive = TRUE)
   # Require a run directory; nested job/run paths are distinct replicates.
   files <- files[dirname(files) != "." & basename(files) %in% paste0(tasks, ".csv") &

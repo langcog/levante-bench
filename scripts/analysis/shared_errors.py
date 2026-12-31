@@ -95,11 +95,17 @@ def model_size(name: str) -> float:
 
 
 def load_models(version_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Parsed model answers, and the wrong options of each item."""
+    """Parsed model answers, and the wrong options of each item.
+
+    results/v1 is the paper's runs and results/v1-1/v1 everything newer, plus copies
+    of paper runs, so a model folder in v1-1 is used instead of the one in v1.
+    """
     rows = []
     option_sets: dict[tuple[str, str], collections.Counter] = collections.defaultdict(collections.Counter)
-    for path in sorted(version_dir.glob("*/*/cache/responses.json")):
-        model = path.relative_to(version_dir).parts[0]
+    newer_dir = version_dir.with_name(f"{version_dir.name}-1") / version_dir.name
+    folders = {p.name: p for d in (version_dir, newer_dir) for p in d.glob("*/")}
+    for path in sorted(q for p in folders.values() for q in p.glob("*/cache/responses.json")):
+        model = path.parents[2].name
         if model in EXCLUDED_MODELS or model.endswith("-tl"):
             continue
         for e in json.loads(path.read_text()).values():

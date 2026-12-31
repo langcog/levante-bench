@@ -83,15 +83,27 @@ models <- googlesheets4::read_sheet(ss = "1T3DZzlBDuSFQrZwmby-IZ4Oi2s_7JBffQeoM1
 ```
 
 ```{r}
-results_files <- list.files(here("results", "v1"), 
-                            pattern = "*.csv$", 
-                            recursive = TRUE) |> 
-  str_subset("(summary|checkpoint|by-type|-tl/)", negate = TRUE)
+# v1 holds the paper's runs and v1-1 everything newer. v1-1 also has copies of paper
+# runs, so each model folder is read from the first place that has it.
+# Set to "v1" to reproduce the paper.
+results_dirs <- c("v1-1/v1", "v1")
 
-all_results <- results_files |> 
-  map(\(f) {
+list_results <- function(pattern) {
+  map(results_dirs, \(d) tibble(
+    dir = d,
+    file = list.files(here("results", d), pattern = pattern, recursive = TRUE)
+  )) |> 
+    list_rbind() |> 
+    mutate(folder = str_remove(file, "/.*")) |> 
+    filter(dir == first(dir), .by = folder)
+}
+
+results_files <- list_results("*.csv$") |> 
+  filter(!str_detect(file, "(summary|checkpoint|by-type|-tl/)"))
+
+all_results <- map2(results_files$dir, results_files$file, \(d, f) {
     if (str_detect(f, "append_resampling")) return(NULL)
-    df <- read_csv(here("results", "v1", f), show_col_types = FALSE) |> 
+    df <- read_csv(here("results", d, f), show_col_types = FALSE) |> 
         mutate(filepath = f, reason = as.character(reason))
     ns <- which(df$item_uid == "ns-num-comp-10")
     if (length(ns) == 0) return(df)
@@ -134,13 +146,11 @@ all_results_join <- all_results_join_full |>
 ```
 
 ```{r}
-json_files <- list.files(here("results", "v1"), 
-                            pattern = "*responses.json$", 
-                            recursive = TRUE) |> 
-  str_subset("-tl/", negate = TRUE)
+json_files <- list_results("*responses.json$") |> 
+  filter(!str_detect(file, "-tl/"))
 
-all_json <- map(json_files, \(f) {
-  json <- read_json(here("results", "v1", f), simplifyVector = TRUE)
+all_json <- map2(json_files$dir, json_files$file, \(d, f) {
+  json <- read_json(here("results", d, f), simplifyVector = TRUE)
   synthetic <- map_lgl(json, \(j) str_detect(j$trial_id, "synthetic"))
   df <- json[!synthetic] |> 
     map(\(j) {

@@ -244,6 +244,17 @@ async function buildReportFromBucket(bucketName, prefix) {
       selectedObjects = Array.from(latestByModel.values());
       summarySelectionMode = "latest_per_model";
     }
+    if (cleanPrefix === "results/v1") {
+      // v1 is the paper's runs. Newer ones are in v1-1, which wins where both have a model.
+      const newer = (await listBucketObjects(bucketName, "results/v1-1/v1/")).filter((obj) =>
+        obj.name.endsWith("/baseline/summary.csv"),
+      );
+      const modelFolder = (obj) => obj.name.split("/").slice(-3)[0];
+      const newerModels = new Set(newer.map(modelFolder));
+      selectedObjects = selectedObjects
+        .filter((obj) => !newerModels.has(modelFolder(obj)))
+        .concat(newer);
+    }
   }
 
   const runs = [];

@@ -1,3 +1,12 @@
+# This file replaces .gitignore for deploys, so private files must be listed here too.
+.env
+.env.*
+.secrets
+revision_notebook*
+logs/
+.tmp/
+tmp-chat-sync/
+
 # Large or non-web folders not needed for Vercel dashboard deploy.
 .git/
 .venv/

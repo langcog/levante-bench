@@ -15,7 +15,7 @@ A short orientation, not an audit. Checked against the `sds` branch at
 | Runtime API | `src/levante_bench/runtime/` | `load_model`, `run_trials` for other repos ([doc](../runtime_exports.md)) |
 | Data preparation | `scripts/data_prep/` | Downloads assets (Python) and children's data (R) |
 | Comparison | `comparison/compare_levante.R` | Item accuracy and KL divergence by ability bin ([doc](../../comparison/README.md)) |
-| Analysis | `scripts/analysis/`, `analyses.qmd` | Plots, reports and one-off checks |
+| Analysis | `scripts/analysis/`, `analyses.qmd` | Plots, reports and one-off checks. Quarto pages include `_disclaimer.qmd` (AI-generated and preliminary-analysis banners) |
 | Clusters | `scripts/sherlock/`, `scripts/slurm/` | Sherlock and Marlowe. Kept separate on purpose |
 | Dashboard | `api/`, `public/`, `vercel.json` | Vercel functions and a static page |
 | Child persona | `shared/persona/` | Age profiles and persona text ([doc](../../shared/persona/README.md)) |

@@ -1,0 +1,11 @@
+# Ten true-random math runs with the current math prompts.
+models:
+  - name: ministral
+    size: 3B
+tasks: [egma-math]
+task_overrides:
+  __all__:
+    prompt_language: en
+batch_size: 1
+num_runs: 10
+true_random_option_order: true

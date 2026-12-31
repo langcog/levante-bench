@@ -454,12 +454,13 @@ def main():
         and (a.experiment or "").endswith("_egma-math.yaml")
     ):
         name = a.experiment or ""
+        ten = "_10x_" in name
         if any(tag in name for tag in ("27b", "26b", "31b", "38b")):
-            minutes = 240
+            minutes = 600 if ten else 240
         elif "14b" in name:
-            minutes = 120
+            minutes = 360 if ten else 120
         else:
-            minutes = 60
+            minutes = 240 if ten else 60
     if a.action == "eval" and a.experiment == "sherlock_qwen35_4b_rerun.yaml":
         # Six tasks, one question at a time, with thinking: about 650 answers.
         minutes = 480

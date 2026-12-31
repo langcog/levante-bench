@@ -28,6 +28,16 @@ Figure 4 were replotted from the completed English runs:
 `results/math_new_prompts/math_figure4_compare.png`.
 Scores stay out of this file.
 
+**InternVL 2B, started 2026-12-31 on decimate** (tmux `mathfix`): a baseline
+plus 10 random runs in each language, from
+`scripts/run_math_fix_internvl35_2b_3090.sh`. Output is
+`results/v1_math_fix_runs/v1/` there; logs are
+`logs/math_fix_internvl35_2b_{de,es,en}.log`. Next: check for unreadable
+answers, copy to `results/v1_math_fix/internvl35-2B*/{baseline,0001..0010}`,
+replacing the single run in each, then upload. The local
+`v1_math_fix/internvl35-2B-de/0001` is a mismatched 128-token run; it is not in
+the bucket. Leave `results/v1` unchanged. Every other model still has one run.
+
 ## Scope
 
 One true-random math run per model and language that already has a `results/v1`

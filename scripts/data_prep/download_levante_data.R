@@ -232,21 +232,30 @@ if (nrow(irt_mapping) == 0L) {
       }
       fid <- reg_row$file_id[1]
 
-      # Download .rds via stream
+      # Download .rds via stream. The local name is the same for every model of a
+      # task, so record which one it came from and download again if the mapping
+      # or the pinned dataset changes, or if the source is unknown.
       rds_path <- file.path(irt_dir, paste0(safe_name, ".rds"))
-      if (!file.exists(rds_path)) {
+      source_path <- paste0(rds_path, ".source")
+      model_source <- paste(irt_dataset, model_file)
+      have_source <- if (file.exists(source_path)) readLines(source_path, n = 1L) else ""
+      if (!file.exists(rds_path) || !identical(have_source, model_source)) {
         # if (tid == "egma-math") {
         #   download.file(str_c("https://github.com/levante-framework/downex-pilot-analysis/",
         #                       "raw/refs/heads/main/math/multigroup_site/all_items/math_rasch_f1_scalar.rds"),
         #                 rds_path)
         # } else {
-          con <- base::file(rds_path, "wb")
+          # Write to a temporary name so a failed download keeps the old file.
+          tmp_path <- paste0(rds_path, ".tmp")
+          con <- base::file(tmp_path, "wb")
           irt_tbl$file(fid)$stream(callback = function(chunk) writeBin(chunk, con))
           close(con)
+          file.rename(tmp_path, rds_path)
+          writeLines(model_source, source_path)
         # }
-        message("  ", tid, ": downloaded ", rds_path)
+        message("  ", tid, ": downloaded ", rds_path, " from ", model_file)
       } else {
-        message("  ", tid, ": ", rds_path, " already exists")
+        message("  ", tid, ": ", rds_path, " is already ", model_file)
       }
 
       mod <- readRDS(rds_path)

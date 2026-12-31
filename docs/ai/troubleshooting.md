@@ -111,6 +111,22 @@ Checked on 2026-12-31 unless noted. Problems with their own guide:
   which applies the budget. `configs/experiments/qwen35_4b.yaml` uses
   `batch_size: 1`.
 
+## Children's data
+
+### `v1` vocabulary item values come from the Spanish model
+
+- **Symptom:** local `data/responses/v1/irt_models/vocab*` covers only the
+  Colombia site, so vocabulary results from `analyses.qmd` don't match the paper.
+- **Cause, verified 2026-12-31:** `irt_model_mapping.csv` named the Spanish model
+  until `3996157` (2026-05-01). `download_levante_data.R` kept any existing
+  `vocab.rds`, so the correction never reached `v1`. The other five model files
+  are identical in `v1` and `v2`. The paper's Figure 4 used the English model.
+- **Solution:** the script now writes `<task>.rds.source` and downloads again
+  when the source differs or is missing. The frozen `v1` files are **not yet
+  replaced**; `data/responses/v2/irt_models/` has the English model. The public
+  `responses_manifests/v1/manifests/responses_by_ability_all.parquet` has the
+  same problem in its vocabulary rows.
+
 ## Sherlock
 
 ### Math rerun copied InternVL 8B settings onto other models
@@ -124,6 +140,16 @@ Checked on 2026-12-31 unless noted. Problems with their own guide:
   `use_json_format`; the saved answers and thinking traces show the format.
 - **Solution:** match each model's baseline `use_json_format` and
   `max_new_tokens` before treating a prompt comparison as prompt-only.
+
+### InternVL 2B German and Spanish math answers are unreadable
+
+- **Symptom:** most reasoning answers in the pre-June 2026 runs
+  `results/v1/internvl35-2B-{de,es}/0002`–`0011` have no readable label.
+- **Cause, verified 2026-12-31:** those runs stopped at about 128 tokens
+  (counted with the model's tokenizer), before the answer. `metadata.json`
+  doesn't record the limit. Later runs in the same folders used 1,024.
+- **Solution:** don't average the two sets. Leave `results/v1` alone and use
+  `scripts/run_math_fix_internvl35_2b_3090.sh`, which also has the fixed prompts.
 
 ### A new experiment file is rejected as untracked
 

@@ -22,7 +22,7 @@ prompt_templates:
         Escoge el mismo número: {prompt_phrase}. Responde con A, B, C o D.
         A: {option1}; B: {option2}; C: {option3}; D: {option4}
       de: >
-        Wahle dieselbe Zahl: {prompt_phrase}. Antworte mit A, B, C oder D.
+        Wähle dieselbe Zahl: {prompt_phrase}. Antworte mit A, B, C oder D.
         A: {option1}; B: {option2}; C: {option3}; D: {option4}
 
   number_comparison.default:
@@ -35,7 +35,7 @@ prompt_templates:
       es-CO: >
         Escoge el mayor. Responde con A o B. A: {option1}; B: {option2}
       de: >
-        Wahle, welche Zahl grosser ist. Antworte mit A oder B. A: {option1}; B: {option2}
+        Wähle, welche Zahl größer ist. Antworte mit A oder B. A: {option1}; B: {option2}
 
   missing_number.default:
     description: "Current manifest prompt for missing number"
@@ -49,7 +49,7 @@ prompt_templates:
         Escoge el número que va en el espacio en blanco: {prompt_phrase}. Responde con A, B, C o D.
         A: {option1}; B: {option2}; C: {option3}; D: {option4}
       de: >
-        Wahle die Zahl, die in die Lucke passt: {prompt_phrase}. Antworte mit A, B, C oder D.
+        Wähle die Zahl, die in die Lücke passt: {prompt_phrase}. Antworte mit A, B, C oder D.
         A: {option1}; B: {option2}; C: {option3}; D: {option4}
 
   addition.default:
@@ -64,7 +64,7 @@ prompt_templates:
         Suma los números y escoge la respuesta correcta: {prompt_phrase}. Responde con A, B, C o D.
         A: {option1}; B: {option2}; C: {option3}; D: {option4}
       de: >
-        Addiere die Zahlen und wahle die richtige Antwort: {prompt_phrase}. Antworte mit A, B, C oder D.
+        Addiere die Zahlen und wähle die richtige Antwort: {prompt_phrase}. Antworte mit A, B, C oder D.
         A: {option1}; B: {option2}; C: {option3}; D: {option4}
 
   subtraction.default:
@@ -79,7 +79,7 @@ prompt_templates:
         Resta los números y escoge la respuesta correcta: {prompt_phrase}. Responde con A, B, C o D.
         A: {option1}; B: {option2}; C: {option3}; D: {option4}
       de: >
-        Subtrahiere die Zahlen und wahle die richtige Antwort: {prompt_phrase}. Antworte mit A, B, C oder D.
+        Subtrahiere die Zahlen und wähle die richtige Antwort: {prompt_phrase}. Antworte mit A, B, C oder D.
         A: {option1}; B: {option2}; C: {option3}; D: {option4}
 
   multiplication.default:
@@ -94,20 +94,20 @@ prompt_templates:
         Multiplica los números y escoge la respuesta correcta: {prompt_phrase}. Responde con A, B, C o D.
         A: {option1}; B: {option2}; C: {option3}; D: {option4}
       de: >
-        Multipliziere die Zahlen und wahle die richtige Antwort: {prompt_phrase}. Antworte mit A, B, C oder D.
+        Multipliziere die Zahlen und wähle die richtige Antwort: {prompt_phrase}. Antworte mit A, B, C oder D.
         A: {option1}; B: {option2}; C: {option3}; D: {option4}
 
   counting.default:
-    description: "Current manifest prompt for open counting"
+    description: "Open counting: the model answers with a number"
     template: >
-      {prompt_image} How many {prompt_phrase} is this? Answer with only a numeral.
+      {prompt_image} How many {prompt_phrase} is this?
     locales:
       tlh: >
         {prompt_image} vaj {prompt_phrase} 'oH? vaj bIjatlh 'ej bIghaj.
       es-CO: >
-        {prompt_image} ¿Cuántos {prompt_phrase} hay? Responde solo con un número.
+        {prompt_image} ¿Cuántos {prompt_phrase} hay?
       de: >
-        {prompt_image} Wie viele {prompt_phrase} sind das? Antworte nur mit einer Zahl.
+        {prompt_image} Wie viele {prompt_phrase} sind das?
 
   counting_afc.default:
     description: "Current manifest prompt for counting multiple choice"
@@ -125,30 +125,30 @@ prompt_templates:
         A: {option1}; B: {option2}
 
   non_symbolic_number_comparison.default:
-    description: "Current manifest prompt for non-symbolic number comparison"
+    description: "Non-symbolic comparison with card pictures as options"
     template: >
-      Which image has more {prompt_phrase}? Answer with A or B. A: {option1}; B: {option2}
+      Which card has more {prompt_phrase}? Answer with A or B. A: {image1}; B: {image2}
     locales:
       tlh: >
-        nuq qoch Hoch {prompt_phrase} yIghaj? A pagh B ghoH. A: {option1}; B: {option2}
+        nuq qoch Hoch {prompt_phrase} yIghaj? A pagh B ghoH. A: {image1}; B: {image2}
       es-CO: >
-        ¿Cuál imagen tiene más {prompt_phrase}? Responde con A o B. A: {option1}; B: {option2}
+        ¿Cuál carta tiene más {prompt_phrase}? Responde con A o B. A: {image1}; B: {image2}
       de: >
-        Welches Bild hat mehr {prompt_phrase}? Antworte mit A oder B. A: {option1}; B: {option2}
+        Welche Karte hat mehr {prompt_phrase}? Antworte mit A oder B. A: {image1}; B: {image2}
 
   non_symbolic_number_identification.default:
-    description: "Current manifest prompt for non-symbolic number identification"
+    description: "Non-symbolic identification with card pictures as options"
     template: >
-      Choose the image that shows {prompt_phrase}. Answer with A, B, or C.
+      Choose the card that shows {prompt_phrase}. Answer with A, B, or C.
       A: {image1}; B: {image2}; C: {image3}
     locales:
       tlh: >
         {prompt_phrase} gho' ghom chu'. A, B, Qong C-ghom bIjatlh. A: {image1}; B: {image2}; C: {image3}
       es-CO: >
-        Escoge la imagen que muestra {prompt_phrase}. Responde con A, B o C.
+        Elige la carta que muestra {prompt_phrase}. Responde con A, B o C.
         A: {image1}; B: {image2}; C: {image3}
       de: >
-        Wahle das Bild, das {prompt_phrase} zeigt. Antworte mit A, B oder C.
+        Wähle die Karte, die {prompt_phrase} zeigt. Antworte mit A, B oder C.
         A: {image1}; B: {image2}; C: {image3}
 
   number_line_4afc.default:
@@ -160,10 +160,10 @@ prompt_templates:
       tlh: >
         {prompt_image} ghom'a' qonDu'meyDaq ghajpu'pu' qonDu' tIghaj. A, B, C, vaj D chu' tIghaj. A: {option1}; B: {option2}; C: {option3}; D: {option4}
       es-CO: >
-        {prompt_image} Escoge el número marcado en la recta numerica. Responde con A, B, C o D.
+        {prompt_image} Escoge el número marcado en la recta numérica. Responde con A, B, C o D.
         A: {option1}; B: {option2}; C: {option3}; D: {option4}
       de: >
-        {prompt_image} Wahle die Zahl, die auf dem Zahlenstrahl markiert ist. Antworte mit A, B, C oder D.
+        {prompt_image} Wähle die Zahl, die auf dem Zahlenstrahl markiert ist. Antworte mit A, B, C oder D.
         A: {option1}; B: {option2}; C: {option3}; D: {option4}
 
   number_line_slider.default:

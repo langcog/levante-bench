@@ -3,6 +3,7 @@
 import csv
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -120,6 +121,12 @@ def main(action, output, version, experiment):
     OmegaConf.save(cfg, out / "experiment.yaml", resolve=True)
     if experiment.endswith("_forced.yaml"):
         os.environ["FORCE_BINARY_LABEL_SCORING"] = "1"
+    math_fix = re.fullmatch(
+        r"sherlock_math_fix_.+_(?:en|de)_(none|ns_id|counting|ns_comp|spell|i18n|all)_egma-math\.yaml",
+        experiment,
+    )
+    if math_fix:
+        os.environ["LEVANTE_MATH_FIXES"] = math_fix.group(1)
     if ministral_eval:
         # Read repeated trials from job-local storage, not group home.
         with tempfile.TemporaryDirectory() as staging:

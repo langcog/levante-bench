@@ -1,0 +1,12 @@
+# InternVL 3.5 8B math ablation: all fixes in German.
+models:
+  - name: internvl35
+    size: 8B
+    max_new_tokens: 128
+    use_json_format: false
+tasks: [egma-math]
+task_overrides:
+  __all__:
+    prompt_language: de
+batch_size: 1
+num_runs: 1

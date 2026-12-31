@@ -29,6 +29,11 @@ Source: conversation, commit `bf4f4f7` on `sds`, `48102c5` on `main`.
 Rationale: existing results stay reproducible.
 Source: conversation. See the [handoff](handoffs/matrix-reasoning-child-instructions.md).
 
+**Stories with scene pictures is a separate task, `theory-of-mind-images`** (2026-12-31).
+Rationale: the paper Stories run stays reproducible, and the new path can send the
+scene pictures children see.
+Source: conversation.
+
 **Prompt comparisons use the same option orders for each prompt** (2026-12-30).
 Rationale: the prompt is then the only difference between runs.
 Source: conversation; `run_seeds` in `src/levante_bench/evaluation/runner.py` (uncommitted).

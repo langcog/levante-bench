@@ -169,6 +169,9 @@ def main(action, output, version, experiment):
     )
     if math_fix:
         os.environ["LEVANTE_MATH_FIXES"] = math_fix.group(1)
+    if experiment.startswith("sherlock_qwen_fix_"):
+        # Paper math prompts, so this rerun changes only the Qwen generation code.
+        os.environ["LEVANTE_MATH_FIXES"] = "none"
     if ministral_eval:
         # Read repeated trials from job-local storage, not group home.
         with tempfile.TemporaryDirectory() as staging:

@@ -31,6 +31,9 @@ LARGE_EXPERIMENTS = {
     "sherlock_qwen35_27b.yaml",
     "sherlock_qwen35_27b_de.yaml",
     "sherlock_qwen35_27b_es.yaml",
+    "sherlock_qwen_fix_27b_en.yaml",
+    "sherlock_qwen_fix_27b_de.yaml",
+    "sherlock_qwen_fix_27b_es.yaml",
     "qwen3vl_30b_local_multirun.yaml",
 }
 VOCAB_27B = {
@@ -389,6 +392,17 @@ def main():
             if path.resolve() != path or not path.is_file() or path.is_symlink():
                 raise SystemExit(f"Need a real SDS item bank: {corpus}")
             data[corpus] = digest(path)
+        if a.action == "eval" and a.experiment:
+            experiment_path = ROOT / "configs/experiments" / a.experiment
+            if experiment_path.is_file() and "theory-of-mind-images" in experiment_path.read_text():
+                corpus = (
+                    f"{a.version}/corpus/theory-of-mind/"
+                    "theory-of-mind-item-bank.csv"
+                )
+                path = base / corpus
+                if path.resolve() != path or not path.is_file() or path.is_symlink():
+                    raise SystemExit(f"Need a real Stories item bank: {corpus}")
+                data[corpus] = digest(path)
         if a.pilot_size in ministral_pilots:
             from levante_bench.config import get_task_def
             from levante_bench.tasks.vocab import VocabDataset
@@ -424,13 +438,42 @@ def main():
         minutes = QWEN9B_MINUTES[a.experiment]
     if (
         a.action == "eval"
+        and a.experiment == "sherlock_qwen35_9b_en_theory-of-mind-images_paperseeds.yaml"
+    ):
+        # Ten 37-item runs with scene pictures and thinking: about 100 minutes.
+        minutes = 180
+    if (
+        a.action == "eval"
         and (a.experiment or "").startswith("sherlock_math_fix_")
         and (a.experiment or "").endswith("_egma-math.yaml")
     ):
         minutes = 60
+    if (
+        a.action == "eval"
+        and (a.experiment or "").startswith("sherlock_math_rerun_")
+        and (a.experiment or "").endswith("_egma-math.yaml")
+    ):
+        name = a.experiment or ""
+        if any(tag in name for tag in ("27b", "26b", "31b", "38b")):
+            minutes = 240
+        elif "14b" in name:
+            minutes = 120
+        else:
+            minutes = 60
     if a.action == "eval" and a.experiment == "sherlock_qwen35_4b_rerun.yaml":
         # Six tasks, one question at a time, with thinking: about 650 answers.
         minutes = 480
+    if a.action == "eval" and (a.experiment or "").startswith("sherlock_qwen_fix_"):
+        # One six-task paper replicate, one question at a time, with thinking.
+        name = a.experiment or ""
+        if "27b" in name:
+            minutes = 960
+        elif "9b" in name:
+            minutes = 720
+        elif "4b" in name:
+            minutes = 480
+        else:
+            minutes = 360
     if a.action == "eval" and a.experiment in SDS_PAIR_EXPERIMENTS:
         # Two card orders with short answers take minutes, not hours.
         minutes = 60 if a.experiment.endswith("_notidentical.yaml") else 360
@@ -463,6 +506,20 @@ def main():
             ram = 160
         if (a.experiment or "").startswith("sherlock_qwen35_9b_"):
             ram = 64
+        if (a.experiment or "").startswith("sherlock_qwen_fix_"):
+            name = a.experiment or ""
+            if "27b" in name:
+                ram = 96
+            elif "9b" in name:
+                ram = 64
+        if (a.experiment or "").startswith("sherlock_math_rerun_"):
+            name = a.experiment or ""
+            if "38b" in name:
+                ram = 160
+            elif any(tag in name for tag in ("27b", "26b", "31b")):
+                ram = 96
+            elif any(tag in name for tag in ("9b", "14b")):
+                ram = 64
         opts += [
             "-p",
             partition,

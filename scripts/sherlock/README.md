@@ -130,6 +130,9 @@ to tracked files, not untracked additions. Scope: src, configs, Sherlock
 runtime files, pyproject and uv.lock; data only for pilot/eval:
 `data/assets/manifest.csv` and PNG/JPEG/WebP under VERSION/visual. The filenames
 are not a privacy review. Inspect the contents before authorizing transfer.
+Same-different pair matching also uploads that task's item bank. An eval whose
+experiment lists `theory-of-mind-images` also uploads
+`VERSION/corpus/theory-of-mind/theory-of-mind-item-bank.csv`.
 No remote delete, push, or pull. Remote writes stay inside
 `$GROUP_HOME/levante-bench` and `$SCRATCH/levante-bench`.
 

@@ -1,6 +1,6 @@
 # Troubleshooting
 
-Checked on 2026-12-30 unless noted. Problems with their own guide:
+Checked on 2026-12-31 unless noted. Problems with their own guide:
 [Aquila](../aquila-intermediate-runbook.md#5-known-issues-and-fixes),
 [Sherlock scheduling and recovery](../../scripts/sherlock/README.md#scheduling-and-recovery),
 [gcloud sign-in on WSL](../../.cursor/rules/gcloud-wsl-auth.mdc).
@@ -36,6 +36,18 @@ Checked on 2026-12-30 unless noted. Problems with their own guide:
   `D.\nassistant\nA` and lists such as `A) red. B) blue. C` need the last one.
 - **Solution:** commit `bf4f4f7` (`48102c5` on `main`).
 - **Verification:** parser tests pass, and none of 1,161,053 saved answers changed.
+
+### Stories corpus reuses three item UIDs
+
+- **Symptom:** a scene-image adapter keyed only by `item_uid` misses
+  `tom_moral_reasoning_reality_check_2`, `tom_second_order_false_belief_1_`,
+  and `tom_second_order_false_belief_2_`.
+- **Cause, verified 2026-12-31:** `theory-of-mind-item-bank.csv` repeats
+  `tom_moral_reasoning_reality_check`, `tom_second_order_false_belief_1`, and
+  `tom_second_order_false_belief_2`. The manifest adds a suffix. The paper
+  adapter falls back to `full_prompt` when the UID is missing.
+- **Solution:** `theory_of_mind_images.py` matches leftover rows by question
+  text, scene name, and answer.
 
 ### Option-order seeds aren't in the task CSV
 
@@ -80,7 +92,38 @@ Checked on 2026-12-30 unless noted. Problems with their own guide:
 | JSON answer format | Instruction after the prompt only ([prompting doc](../prompting_and_parsing.md)) | Also before it (`LABEL_FORMAT_PREFIX` in `models/base.py`) |
 | Synthetic vocabulary | Not on `main` ([synthetic_vocab.md](../synthetic_vocab.md)) | Its loader and config are on `main`; the rest wasn't checked |
 
+## Qwen3.5 generation
+
+### Batched Qwen3.5 runs skip the thinking budget
+
+- **Symptom:** most saved answers from a Qwen3.5 run have no
+  "Considering the limited time by the user" sentence, and the thinking
+  trace is still in `generated_text`. A few rows, often the last item of
+  an odd-length task, do show the sentence.
+- **Cause, verified 2026-12-31:** `evaluate_trials_batch` in
+  `src/levante_bench/models/qwen35.py` applied the thinking budget only
+  when the batch contained one trial. A batch of two or more called
+  `generate` with `max_new_tokens` and no budget. The paper Qwen3.5 4B
+  runs used batch size 2. The other sizes used batch size 1, so every
+  answer took the budget path.
+- **Solution, 2026-12-31:** when `thinking_budget` is on,
+  `evaluate_trials_batch` now runs each trial through `evaluate_trial`,
+  which applies the budget. `configs/experiments/qwen35_4b.yaml` uses
+  `batch_size: 1`.
+
 ## Sherlock
+
+### Math rerun copied InternVL 8B settings onto other models
+
+- **Symptom:** InternVL 3.5 2B math accuracy dropped and the Figure 4
+  correlation jumped after the prompt-fix rerun.
+- **Cause, verified 2026-12-31:** the rerun YAMLs copied InternVL 8B's
+  letter format and 128-token cap onto InternVL 1B, 2B, 4B and 14B.
+  Several German and Spanish baselines also used the letter instruction,
+  while those reruns asked for JSON. Baseline metadata often omits
+  `use_json_format`; the saved answers and thinking traces show the format.
+- **Solution:** match each model's baseline `use_json_format` and
+  `max_new_tokens` before treating a prompt comparison as prompt-only.
 
 ### A new experiment file is rejected as untracked
 

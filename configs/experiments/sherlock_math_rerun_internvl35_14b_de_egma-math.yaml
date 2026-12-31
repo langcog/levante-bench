@@ -1,0 +1,15 @@
+# Math rerun with the current math prompts. Results stay in the Sherlock job folder.
+models:
+  - name: internvl35
+    size: 14B
+    dtype: bfloat16
+    attn_implementation: sdpa
+    max_new_tokens: 1024
+    use_json_format: false
+tasks: [egma-math]
+task_overrides:
+  __all__:
+    prompt_language: de
+batch_size: 1
+num_runs: 1
+true_random_option_order: true

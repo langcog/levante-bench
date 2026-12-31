@@ -239,13 +239,15 @@ class Qwen35Model(VLMModel):
     def evaluate_trials_batch(self, trials: list[dict]) -> list[dict]:
         """Evaluate trials with batched tokenization/generation when possible.
 
-        Falls back to per-trial execution if batch packing fails for a
-        specific multimodal layout.
+        The thinking budget is applied one sequence at a time, so a batch
+        falls back to per-trial execution when that budget is on. It also
+        falls back if batch packing fails for a specific multimodal layout.
         """
         if not trials:
             return []
-        if len(trials) == 1:
-            return [self.evaluate_trial(trials[0])]
+        thinking_budget = int(getattr(self, "thinking_budget", 0) or 0)
+        if len(trials) == 1 or thinking_budget > 0:
+            return [self.evaluate_trial(trial) for trial in trials]
 
         prepared = [self._prepare_trial_inputs(trial) for trial in trials]
         prompts = [item[0] for item in prepared]

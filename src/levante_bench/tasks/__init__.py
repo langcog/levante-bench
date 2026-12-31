@@ -11,6 +11,7 @@ from levante_bench.tasks import egma_math_manifest  # noqa: F401
 from levante_bench.tasks import matrix_reasoning  # noqa: F401
 from levante_bench.tasks import mental_rotation  # noqa: F401
 from levante_bench.tasks import theory_of_mind_manifest  # noqa: F401
+from levante_bench.tasks import theory_of_mind_images  # noqa: F401
 from levante_bench.tasks import trog  # noqa: F401
 from levante_bench.tasks import vocab  # noqa: F401
 from levante_bench.tasks import synthetic_vocab  # noqa: F401

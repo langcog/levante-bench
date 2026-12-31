@@ -41,6 +41,10 @@ Two things that are easy to miss:
   `sds_pairs: true` in the experiment file (`scripts/sherlock/compute.py`).
 - Prompt templates lose their line breaks when loaded (`_clean_template` in
   `rendering.py`).
+- Paper Stories (`theory-of-mind`) sends the answer pictures and the story as
+  text. Children also see a scene picture on each story beat. The separate
+  task `theory-of-mind-images` (`src/levante_bench/tasks/theory_of_mind_images.py`)
+  sends those scene pictures as well. Checked 2026-12-31.
 
 ## Commands
 
@@ -66,7 +70,7 @@ beyond the Python package (`pyproject.toml`) and Vercel.
 
 | Service | Used for | Evidence |
 |---|---|---|
-| Google Cloud Storage, `levante-bench` bucket | Assets and published results | `src/levante_bench/config/defaults.py`, `api/` |
+| Google Cloud Storage, `levante-bench` bucket | Assets and published results, including `results/v1_math_fix/` for the 2026-12-31 math-prompt reruns that match the paper generation settings | `src/levante_bench/config/defaults.py`, `api/` |
 | Redivis | Children's trials and IRT models | `scripts/data_prep/download_levante_data.R` |
 | Hugging Face | Model weights and hosted models | `configs/models/`, `src/levante_bench/models/hf_hosted.py` |
 | OpenAI and Gemini APIs | Hosted models | `src/levante_bench/models/gpt.py`, `gemini.py` |

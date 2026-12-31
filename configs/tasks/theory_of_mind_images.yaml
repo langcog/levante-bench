@@ -1,0 +1,9 @@
+# Stories with the scene pictures children see. Separate from theory-of-mind.
+
+task_id: theory-of-mind-images
+benchmark_name: Stories
+internal_name: theory-of-mind
+corpus_file: theory-of-mind-item-bank.csv
+context_type: multi_image
+option_type: image
+n_options: 4

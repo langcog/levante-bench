@@ -25,6 +25,8 @@ dashboard shows results. See the [README](../../README.md).
 - [troubleshooting.md](troubleshooting.md): known problems, including out-of-date paths in older docs
 - [handoffs/](handoffs/): one file per active task
   - [Matrix reasoning with children's instructions](handoffs/matrix-reasoning-child-instructions.md)
+  - [Math prompt rerun](handoffs/math-prompt-rerun.md)
+  - [Stories with scene pictures](handoffs/stories-scene-images.md)
 
 ## Where to look
 

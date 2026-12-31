@@ -1,0 +1,36 @@
+# Stories prompt that interleaves each scene picture with the line children hear.
+# Image tokens are filled by the adapter: scenes first, then answer pictures.
+# The paper theory-of-mind prompt is unchanged.
+
+task_id: theory-of-mind-images
+n_options: 4
+labels: "A, B, C, or D"
+
+schema_version: 1
+default_template_id: story.with_scenes
+
+prompt_templates:
+  story.with_scenes:
+    description: "Story beats with scene pictures, then the question"
+    template: "{story_with_images} {question}"
+
+  answer_prefix.2:
+    description: "Two image answer options"
+    template: "Answer A or B."
+    locales:
+      es-CO: "Responde con A ó B."
+      de: "Antworte mit A oder B."
+
+  answer_prefix.3:
+    description: "Three image answer options"
+    template: "Answer A, B, or C."
+    locales:
+      es-CO: "Responde con A, B ó C."
+      de: "Antworte mit A, B oder C."
+
+  answer_prefix.4:
+    description: "Four image answer options"
+    template: "Answer A, B, C, or D."
+    locales:
+      es-CO: "Responde con A, B, C ó D."
+      de: "Antworte mit A, B, C oder D."

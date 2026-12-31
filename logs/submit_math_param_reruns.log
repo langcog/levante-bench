@@ -1,0 +1,326 @@
+SUBMIT sherlock_math_rerun_internvl35_1b_en_egma-math.yaml
+4c9e287f907306b8ab5ea6b9c17cf74f3ef45aba 368 source files; 4057 asset files
+sbatch --parsable --job-name=lb-eval --time=60 -p owners --gpus=1 -c 4 --mem=32G '--constraint=GPU_MEM:80GB|GPU_MEM:141GB' scripts/sherlock/job.sbatch eval 56563936 v1 sherlock_math_rerun_internvl35_1b_en_egma-math.yaml
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+Snapshot: /home/groups/mcfrank/levante-bench/runs/run.WYO63bKZkd
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+57575496
+OK sherlock_math_rerun_internvl35_1b_en_egma-math.yaml
+SUBMIT sherlock_math_rerun_internvl35_1b_de_egma-math.yaml
+4c9e287f907306b8ab5ea6b9c17cf74f3ef45aba 368 source files; 4057 asset files
+sbatch --parsable --job-name=lb-eval --time=60 -p owners --gpus=1 -c 4 --mem=32G '--constraint=GPU_MEM:80GB|GPU_MEM:141GB' scripts/sherlock/job.sbatch eval 56563936 v1 sherlock_math_rerun_internvl35_1b_de_egma-math.yaml
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+Snapshot: /home/groups/mcfrank/levante-bench/runs/run.0JKh60hrwd
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+57575505
+OK sherlock_math_rerun_internvl35_1b_de_egma-math.yaml
+SUBMIT sherlock_math_rerun_internvl35_1b_es_egma-math.yaml
+4c9e287f907306b8ab5ea6b9c17cf74f3ef45aba 368 source files; 4057 asset files
+sbatch --parsable --job-name=lb-eval --time=60 -p owners --gpus=1 -c 4 --mem=32G '--constraint=GPU_MEM:80GB|GPU_MEM:141GB' scripts/sherlock/job.sbatch eval 56563936 v1 sherlock_math_rerun_internvl35_1b_es_egma-math.yaml
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+Snapshot: /home/groups/mcfrank/levante-bench/runs/run.gbX6zzQyYJ
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+57575509
+OK sherlock_math_rerun_internvl35_1b_es_egma-math.yaml
+SUBMIT sherlock_math_rerun_internvl35_2b_de_egma-math.yaml
+4c9e287f907306b8ab5ea6b9c17cf74f3ef45aba 368 source files; 4057 asset files
+sbatch --parsable --job-name=lb-eval --time=60 -p owners --gpus=1 -c 4 --mem=32G '--constraint=GPU_MEM:80GB|GPU_MEM:141GB' scripts/sherlock/job.sbatch eval 56563936 v1 sherlock_math_rerun_internvl35_2b_de_egma-math.yaml
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+Snapshot: /home/groups/mcfrank/levante-bench/runs/run.YBLBGcUADF
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+57575515
+OK sherlock_math_rerun_internvl35_2b_de_egma-math.yaml
+SUBMIT sherlock_math_rerun_internvl35_2b_es_egma-math.yaml
+4c9e287f907306b8ab5ea6b9c17cf74f3ef45aba 368 source files; 4057 asset files
+sbatch --parsable --job-name=lb-eval --time=60 -p owners --gpus=1 -c 4 --mem=32G '--constraint=GPU_MEM:80GB|GPU_MEM:141GB' scripts/sherlock/job.sbatch eval 56563936 v1 sherlock_math_rerun_internvl35_2b_es_egma-math.yaml
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+Snapshot: /home/groups/mcfrank/levante-bench/runs/run.dgpjmdNisw
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+57575531
+OK sherlock_math_rerun_internvl35_2b_es_egma-math.yaml
+SUBMIT sherlock_math_rerun_internvl35_4b_en_egma-math.yaml
+4c9e287f907306b8ab5ea6b9c17cf74f3ef45aba 368 source files; 4057 asset files
+sbatch --parsable --job-name=lb-eval --time=60 -p owners --gpus=1 -c 4 --mem=32G '--constraint=GPU_MEM:80GB|GPU_MEM:141GB' scripts/sherlock/job.sbatch eval 56563936 v1 sherlock_math_rerun_internvl35_4b_en_egma-math.yaml
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+Snapshot: /home/groups/mcfrank/levante-bench/runs/run.iZttrq6j5N
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+57575548
+OK sherlock_math_rerun_internvl35_4b_en_egma-math.yaml
+SUBMIT sherlock_math_rerun_internvl35_4b_de_egma-math.yaml
+4c9e287f907306b8ab5ea6b9c17cf74f3ef45aba 368 source files; 4057 asset files
+sbatch --parsable --job-name=lb-eval --time=60 -p owners --gpus=1 -c 4 --mem=32G '--constraint=GPU_MEM:80GB|GPU_MEM:141GB' scripts/sherlock/job.sbatch eval 56563936 v1 sherlock_math_rerun_internvl35_4b_de_egma-math.yaml
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+Snapshot: /home/groups/mcfrank/levante-bench/runs/run.qdqS71dph1
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+57575552
+OK sherlock_math_rerun_internvl35_4b_de_egma-math.yaml
+SUBMIT sherlock_math_rerun_internvl35_4b_es_egma-math.yaml
+4c9e287f907306b8ab5ea6b9c17cf74f3ef45aba 368 source files; 4057 asset files
+sbatch --parsable --job-name=lb-eval --time=60 -p owners --gpus=1 -c 4 --mem=32G '--constraint=GPU_MEM:80GB|GPU_MEM:141GB' scripts/sherlock/job.sbatch eval 56563936 v1 sherlock_math_rerun_internvl35_4b_es_egma-math.yaml
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+Snapshot: /home/groups/mcfrank/levante-bench/runs/run.eW7My5dCKf
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+57575575
+OK sherlock_math_rerun_internvl35_4b_es_egma-math.yaml
+SUBMIT sherlock_math_rerun_internvl35_14b_en_egma-math.yaml
+4c9e287f907306b8ab5ea6b9c17cf74f3ef45aba 368 source files; 4057 asset files
+sbatch --parsable --job-name=lb-eval --time=120 -p owners --gpus=1 -c 4 --mem=64G '--constraint=GPU_MEM:80GB|GPU_MEM:141GB' scripts/sherlock/job.sbatch eval 56563936 v1 sherlock_math_rerun_internvl35_14b_en_egma-math.yaml
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+Snapshot: /home/groups/mcfrank/levante-bench/runs/run.YLr52R6E7V
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+57575595
+OK sherlock_math_rerun_internvl35_14b_en_egma-math.yaml
+SUBMIT sherlock_math_rerun_internvl35_14b_de_egma-math.yaml
+4c9e287f907306b8ab5ea6b9c17cf74f3ef45aba 368 source files; 4057 asset files
+sbatch --parsable --job-name=lb-eval --time=120 -p owners --gpus=1 -c 4 --mem=64G '--constraint=GPU_MEM:80GB|GPU_MEM:141GB' scripts/sherlock/job.sbatch eval 56563936 v1 sherlock_math_rerun_internvl35_14b_de_egma-math.yaml
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+Snapshot: /home/groups/mcfrank/levante-bench/runs/run.8ApMDMXbhc
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+57575610
+OK sherlock_math_rerun_internvl35_14b_de_egma-math.yaml
+SUBMIT sherlock_math_rerun_internvl35_14b_es_egma-math.yaml
+4c9e287f907306b8ab5ea6b9c17cf74f3ef45aba 368 source files; 4057 asset files
+sbatch --parsable --job-name=lb-eval --time=120 -p owners --gpus=1 -c 4 --mem=64G '--constraint=GPU_MEM:80GB|GPU_MEM:141GB' scripts/sherlock/job.sbatch eval 56563936 v1 sherlock_math_rerun_internvl35_14b_es_egma-math.yaml
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+Snapshot: /home/groups/mcfrank/levante-bench/runs/run.Qq8wYSk66h
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+57575626
+OK sherlock_math_rerun_internvl35_14b_es_egma-math.yaml
+SUBMIT sherlock_math_rerun_gemma4_e2b_de_egma-math.yaml
+4c9e287f907306b8ab5ea6b9c17cf74f3ef45aba 368 source files; 4057 asset files
+sbatch --parsable --job-name=lb-eval --time=60 -p owners --gpus=1 -c 4 --mem=32G '--constraint=GPU_MEM:80GB|GPU_MEM:141GB' scripts/sherlock/job.sbatch eval 56563936 v1 sherlock_math_rerun_gemma4_e2b_de_egma-math.yaml
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+Snapshot: /home/groups/mcfrank/levante-bench/runs/run.8pv8EPc9OI
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+57575678
+OK sherlock_math_rerun_gemma4_e2b_de_egma-math.yaml
+SUBMIT sherlock_math_rerun_gemma4_e2b_es_egma-math.yaml
+4c9e287f907306b8ab5ea6b9c17cf74f3ef45aba 368 source files; 4057 asset files
+sbatch --parsable --job-name=lb-eval --time=60 -p owners --gpus=1 -c 4 --mem=32G '--constraint=GPU_MEM:80GB|GPU_MEM:141GB' scripts/sherlock/job.sbatch eval 56563936 v1 sherlock_math_rerun_gemma4_e2b_es_egma-math.yaml
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+Snapshot: /home/groups/mcfrank/levante-bench/runs/run.13ae9vSk3a
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+57575689
+OK sherlock_math_rerun_gemma4_e2b_es_egma-math.yaml
+SUBMIT sherlock_math_rerun_gemma4_e4b_de_egma-math.yaml
+4c9e287f907306b8ab5ea6b9c17cf74f3ef45aba 368 source files; 4057 asset files
+sbatch --parsable --job-name=lb-eval --time=60 -p owners --gpus=1 -c 4 --mem=32G '--constraint=GPU_MEM:80GB|GPU_MEM:141GB' scripts/sherlock/job.sbatch eval 56563936 v1 sherlock_math_rerun_gemma4_e4b_de_egma-math.yaml
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+Snapshot: /home/groups/mcfrank/levante-bench/runs/run.ZJ9d73rekI
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+57575698
+OK sherlock_math_rerun_gemma4_e4b_de_egma-math.yaml
+SUBMIT sherlock_math_rerun_gemma4_e4b_es_egma-math.yaml
+4c9e287f907306b8ab5ea6b9c17cf74f3ef45aba 368 source files; 4057 asset files
+sbatch --parsable --job-name=lb-eval --time=60 -p owners --gpus=1 -c 4 --mem=32G '--constraint=GPU_MEM:80GB|GPU_MEM:141GB' scripts/sherlock/job.sbatch eval 56563936 v1 sherlock_math_rerun_gemma4_e4b_es_egma-math.yaml
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+Snapshot: /home/groups/mcfrank/levante-bench/runs/run.r5nzoSAaaV
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+57575742
+OK sherlock_math_rerun_gemma4_e4b_es_egma-math.yaml
+SUBMIT sherlock_math_rerun_qwen35_08b_de_egma-math.yaml
+4c9e287f907306b8ab5ea6b9c17cf74f3ef45aba 368 source files; 4057 asset files
+sbatch --parsable --job-name=lb-eval --time=60 -p owners --gpus=1 -c 4 --mem=32G '--constraint=GPU_MEM:80GB|GPU_MEM:141GB' scripts/sherlock/job.sbatch eval 56563936 v1 sherlock_math_rerun_qwen35_08b_de_egma-math.yaml
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+Snapshot: /home/groups/mcfrank/levante-bench/runs/run.EGD0MQ57aL
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+57575759
+OK sherlock_math_rerun_qwen35_08b_de_egma-math.yaml
+SUBMIT sherlock_math_rerun_qwen35_08b_es_egma-math.yaml
+4c9e287f907306b8ab5ea6b9c17cf74f3ef45aba 368 source files; 4057 asset files
+sbatch --parsable --job-name=lb-eval --time=60 -p owners --gpus=1 -c 4 --mem=32G '--constraint=GPU_MEM:80GB|GPU_MEM:141GB' scripts/sherlock/job.sbatch eval 56563936 v1 sherlock_math_rerun_qwen35_08b_es_egma-math.yaml
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+Snapshot: /home/groups/mcfrank/levante-bench/runs/run.Q3f5yrsbpB
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+57575769
+OK sherlock_math_rerun_qwen35_08b_es_egma-math.yaml
+SUBMIT sherlock_math_rerun_qwen35_2b_de_egma-math.yaml
+4c9e287f907306b8ab5ea6b9c17cf74f3ef45aba 368 source files; 4057 asset files
+sbatch --parsable --job-name=lb-eval --time=60 -p owners --gpus=1 -c 4 --mem=32G '--constraint=GPU_MEM:80GB|GPU_MEM:141GB' scripts/sherlock/job.sbatch eval 56563936 v1 sherlock_math_rerun_qwen35_2b_de_egma-math.yaml
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+Snapshot: /home/groups/mcfrank/levante-bench/runs/run.rt9iM1yCBu
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+57575781
+OK sherlock_math_rerun_qwen35_2b_de_egma-math.yaml
+SUBMIT sherlock_math_rerun_qwen35_2b_es_egma-math.yaml
+4c9e287f907306b8ab5ea6b9c17cf74f3ef45aba 368 source files; 4057 asset files
+sbatch --parsable --job-name=lb-eval --time=60 -p owners --gpus=1 -c 4 --mem=32G '--constraint=GPU_MEM:80GB|GPU_MEM:141GB' scripts/sherlock/job.sbatch eval 56563936 v1 sherlock_math_rerun_qwen35_2b_es_egma-math.yaml
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+Snapshot: /home/groups/mcfrank/levante-bench/runs/run.Ah0XVhqZVC
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+57575812
+OK sherlock_math_rerun_qwen35_2b_es_egma-math.yaml
+SUBMIT sherlock_math_rerun_qwen35_4b_de_egma-math.yaml
+4c9e287f907306b8ab5ea6b9c17cf74f3ef45aba 368 source files; 4057 asset files
+sbatch --parsable --job-name=lb-eval --time=60 -p owners --gpus=1 -c 4 --mem=32G '--constraint=GPU_MEM:80GB|GPU_MEM:141GB' scripts/sherlock/job.sbatch eval 56563936 v1 sherlock_math_rerun_qwen35_4b_de_egma-math.yaml
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+Snapshot: /home/groups/mcfrank/levante-bench/runs/run.Yl1QDksAoe
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+57575821
+OK sherlock_math_rerun_qwen35_4b_de_egma-math.yaml
+SUBMIT sherlock_math_rerun_qwen35_4b_es_egma-math.yaml
+4c9e287f907306b8ab5ea6b9c17cf74f3ef45aba 368 source files; 4057 asset files
+sbatch --parsable --job-name=lb-eval --time=60 -p owners --gpus=1 -c 4 --mem=32G '--constraint=GPU_MEM:80GB|GPU_MEM:141GB' scripts/sherlock/job.sbatch eval 56563936 v1 sherlock_math_rerun_qwen35_4b_es_egma-math.yaml
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+Snapshot: /home/groups/mcfrank/levante-bench/runs/run.FiVFjqKpNP
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+57575854
+OK sherlock_math_rerun_qwen35_4b_es_egma-math.yaml
+SUBMIT sherlock_math_rerun_tinyllava_2b_en_egma-math.yaml
+4c9e287f907306b8ab5ea6b9c17cf74f3ef45aba 368 source files; 4057 asset files
+sbatch --parsable --job-name=lb-eval --time=60 -p owners --gpus=1 -c 4 --mem=32G '--constraint=GPU_MEM:80GB|GPU_MEM:141GB' scripts/sherlock/job.sbatch eval 56563936 v1 sherlock_math_rerun_tinyllava_2b_en_egma-math.yaml
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+Snapshot: /home/groups/mcfrank/levante-bench/runs/run.5Irm0MJb6f
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+57575878
+OK sherlock_math_rerun_tinyllava_2b_en_egma-math.yaml
+SUBMIT sherlock_math_rerun_tinyllava_3b_en_egma-math.yaml
+4c9e287f907306b8ab5ea6b9c17cf74f3ef45aba 368 source files; 4057 asset files
+sbatch --parsable --job-name=lb-eval --time=60 -p owners --gpus=1 -c 4 --mem=32G '--constraint=GPU_MEM:80GB|GPU_MEM:141GB' scripts/sherlock/job.sbatch eval 56563936 v1 sherlock_math_rerun_tinyllava_3b_en_egma-math.yaml
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+Snapshot: /home/groups/mcfrank/levante-bench/runs/run.PqOpT066cm
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+57575899
+OK sherlock_math_rerun_tinyllava_3b_en_egma-math.yaml
+SUBMIT sherlock_math_rerun_tinyllava_3b_de_egma-math.yaml
+4c9e287f907306b8ab5ea6b9c17cf74f3ef45aba 368 source files; 4057 asset files
+sbatch --parsable --job-name=lb-eval --time=60 -p owners --gpus=1 -c 4 --mem=32G '--constraint=GPU_MEM:80GB|GPU_MEM:141GB' scripts/sherlock/job.sbatch eval 56563936 v1 sherlock_math_rerun_tinyllava_3b_de_egma-math.yaml
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+Snapshot: /home/groups/mcfrank/levante-bench/runs/run.7vjTl41mOW
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+57575905
+OK sherlock_math_rerun_tinyllava_3b_de_egma-math.yaml
+SUBMIT sherlock_math_rerun_tinyllava_3b_es_egma-math.yaml
+4c9e287f907306b8ab5ea6b9c17cf74f3ef45aba 368 source files; 4057 asset files
+sbatch --parsable --job-name=lb-eval --time=60 -p owners --gpus=1 -c 4 --mem=32G '--constraint=GPU_MEM:80GB|GPU_MEM:141GB' scripts/sherlock/job.sbatch eval 56563936 v1 sherlock_math_rerun_tinyllava_3b_es_egma-math.yaml
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+Snapshot: /home/groups/mcfrank/levante-bench/runs/run.UCkfeSEooB
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+This is Sherlock, a shared HPC system operated by Stanford Research Computing. Automated tools must follow site policy in /etc/agents/AGENTS.md
+57575943
+OK sherlock_math_rerun_tinyllava_3b_es_egma-math.yaml
+DONE

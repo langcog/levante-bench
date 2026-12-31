@@ -1,0 +1,26 @@
+# English Stories with scene pictures, using the ten paper Qwen3.5 9B option-order seeds.
+models:
+  - name: qwen35
+    size: 9B
+    dtype: bfloat16
+    attn_implementation: sdpa
+    max_new_tokens: 1024
+    thinking_budget: 512
+tasks: [theory-of-mind-images]
+task_overrides:
+  __all__:
+    prompt_language: en
+batch_size: 1
+num_runs: 10
+true_random_option_order: true
+run_seeds:
+  - 8984893436863339762
+  - 8176202017663501909
+  - 2727964873390195866
+  - 5678498285303391373
+  - 1889090399561968840
+  - 2616750468893191050
+  - 126352837518619202
+  - 7133871298771510075
+  - 7566551944708914461
+  - 1979986005942797420

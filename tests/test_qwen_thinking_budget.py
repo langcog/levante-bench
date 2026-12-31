@@ -68,3 +68,18 @@ def test_answer_cut_off_after_thinking_continues_without_the_suffix() -> None:
 def test_answer_without_thinking_is_returned_as_is() -> None:
     text, calls, _ = _run([[20, 21, EOS]])
     assert (text, len(calls)) == ("20 21", 1)
+
+
+def test_batched_eval_applies_the_thinking_budget() -> None:
+    model = Qwen35Model()
+    model.thinking_budget = 4
+    seen: list[dict] = []
+    model.evaluate_trial = lambda trial: seen.append(trial) or {"trial": trial}
+    model.model = SimpleNamespace(
+        generate=lambda **kwargs: (_ for _ in ()).throw(
+            AssertionError("batched generate must not skip the thinking budget")
+        )
+    )
+    trials = [{"trial_id": "a"}, {"trial_id": "b"}]
+    assert model.evaluate_trials_batch(trials) == [{"trial": trials[0]}, {"trial": trials[1]}]
+    assert seen == trials

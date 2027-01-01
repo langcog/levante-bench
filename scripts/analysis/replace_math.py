@@ -57,9 +57,13 @@ def check(old: Path | None, new: Path) -> None:
     if items != uids(old):
         raise SystemExit(f"{new} and {old} have different items")
     a, b = (json.loads((d / "metadata.json").read_text()) for d in (old, new))
-    for key in ("prompt_language", "true_random_option_order"):
-        if a.get(key) != b.get(key):
-            raise SystemExit(f"{new} and {old} differ in {key}: {b.get(key)}, {a.get(key)}")
+    if a.get("prompt_language") != b.get("prompt_language"):
+        raise SystemExit(f"{new} and {old} are in different languages")
+    if a.get("true_random_option_order") != b.get("true_random_option_order"):
+        # Two SmolVLM2 "baselines" used random order. Any other mismatch is a mistake.
+        if old.name != "baseline" or b.get("true_random_option_order"):
+            raise SystemExit(f"{new} and {old} differ in option order")
+        print(f"  note: {old} used random option order; its new math is fixed-order")
 
 
 def save_old(run: Path) -> None:
@@ -76,6 +80,30 @@ def save_old(run: Path) -> None:
         shutil.copy2(run / name, SAVED / rel / name)
 
 
+def update_summary(run: Path, new: Path | None) -> None:
+    header, *lines = summary_lines(run)
+    lines = [x for x in lines if not x.startswith(f"{TASK},")]
+    if new:
+        lines = [x for x in summary_lines(new) if x.startswith(f"{TASK},")] + lines
+    (run / "summary.csv").write_text("\n".join([header, *lines]) + "\n")
+
+
+def add(run: Path, new: Path) -> None:
+    """Put a math run where there was none. Some baseline folders hold only a summary."""
+    has_summary = (run / "summary.csv").exists()
+    if has_summary:
+        save_old(run)
+    (run / "cache").mkdir(parents=True, exist_ok=True)
+    for name in [*FILES, CACHE]:
+        if (new / name).exists():
+            shutil.copy2(new / name, run / name)
+    # The dashboard shows baseline summaries, so a math-only one would become the model's row.
+    if has_summary or run.name != "baseline":
+        update_summary(run, new)
+    meta = json.loads((new / "metadata.json").read_text())
+    write_json(run / "metadata.json", {**meta, "task_sources": {TASK: source(new)}})
+
+
 def replace(run: Path, new: Path | None) -> None:
     """Swap the math in one run folder for the math in `new`, or just remove it."""
     save_old(run)
@@ -85,11 +113,7 @@ def replace(run: Path, new: Path | None) -> None:
         if new and (new / name).exists():
             shutil.copy2(new / name, run / name)
 
-    header, *lines = summary_lines(run)
-    lines = [x for x in lines if not x.startswith(f"{TASK},")]
-    if new:
-        lines = [x for x in summary_lines(new) if x.startswith(f"{TASK},")] + lines
-    (run / "summary.csv").write_text("\n".join([header, *lines]) + "\n")
+    update_summary(run, new)
 
     if (run / CACHE).exists():
         cache = json.loads((run / CACHE).read_text())
@@ -109,7 +133,8 @@ def replace(run: Path, new: Path | None) -> None:
 
 def source(new: Path) -> dict:
     meta = json.loads((new / "metadata.json").read_text())
-    keys = ("run_seed", "thinking_budget", "max_new_tokens", "use_json_format")
+    keys = ("job_id", "run_seed", "true_random_option_order", "thinking_budget", "max_new_tokens", "use_json_format")
+    keys = [k for k in keys if k != "job_id" or k in meta]
     return {"path": str(new), "math_prompts": "new", **{k: meta.get(k) for k in keys}}
 
 
@@ -123,7 +148,8 @@ def main() -> None:
     args = parser.parse_args()
 
     folder = V11 / args.model
-    old = {p.parent.name: p.parent for p in sorted(folder.glob(f"*/{TASK}.csv"))}
+    # rglob: a few runs sit in a job folder inside the model folder.
+    old = {str(p.parent.relative_to(folder)): p.parent for p in sorted(folder.rglob(f"{TASK}.csv"))}
     if args.remove:
         plan = [(run, None) for run in old.values()]
         extra = []
@@ -139,24 +165,18 @@ def main() -> None:
         extra += [(folder / f"{number + i:04d}", run) for i, run in enumerate(new[len(targets):], 1)]
         for run, source_run in plan + extra:
             if source_run:
-                check(run if run.exists() else None, source_run)
+                check(run if (run / "metadata.json").exists() else None, source_run)
 
     for run, source_run in plan + extra:
         detail = f"{source_run} ({unreadable(source_run)} unreadable)" if source_run else "math removed"
-        print(f"{run.relative_to(V11)} <- {detail}{'' if run.exists() else ', new math-only folder'}")
+        print(f"{run.relative_to(V11)} <- {detail}{'' if (run / 'metadata.json').exists() else ', math-only folder'}")
     if not args.apply:
         print("Nothing changed; add --apply.")
         return
     for run, source_run in plan:
         replace(run, source_run)
     for run, source_run in extra:
-        # Not copytree: the fixed-order run can sit in the folder that holds the others.
-        (run / "cache").mkdir(parents=True)
-        for name in [*FILES, "summary.csv", CACHE]:
-            if (source_run / name).exists():
-                shutil.copy2(source_run / name, run / name)
-        meta = json.loads((source_run / "metadata.json").read_text())
-        write_json(run / "metadata.json", {**meta, "task_sources": {TASK: source(source_run)}})
+        add(run, source_run)
 
 
 if __name__ == "__main__":

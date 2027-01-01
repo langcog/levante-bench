@@ -66,10 +66,11 @@ objects matched locally, and `results/v1-1/qwen_fix/` was gone.
 ### Math prompts
 
 All `v1-1` math should use the new prompts, apart from the
-[exceptions](../decisions.md). As of 2026-12-31, only `gemini_3_flash_preview` in
-`results/v1-1/v1/` has been switched. The rest still have the **old** ones, including the
-Qwen thinking-fix runs, which set `LEVANTE_MATH_FIXES=none`. `results/v1-1/v1_math_fix/`
-has new-prompt math, one run per model and language.
+[exceptions](../decisions.md). As of 2026-12-31, 4:20 PM, 49 folders in
+`results/v1-1/v1/` are switched and uploaded; `MANIFEST.json` lists them under
+`new_math_prompts`. Replaced math that isn't also in `results/v1` is in
+`results/v1-1/old_math_prompts/`. `results/v1-1/v1_math_fix/` still has the earlier
+new-prompt math, one run per model and language.
 
 To switch a model, run this from the repo root, without `--apply` first to see the plan:
 `python3 scripts/analysis/replace_math.py MODEL --new RUNS_DIR --apply`. Then upload the
@@ -83,10 +84,18 @@ counts unreadable answers. Compare token limits and answer format yourself.
 - The German and Spanish `gemini_pro` math runs are also Flash. David chose to let them
   finish and relabel them as Flash. `v1_math_fix/gemini_pro*` are Flash too.
 
-- New-prompt baselines and 10 random runs were submitted for 64 of the 72 model
-  folders in `v1-1/v1/`, and for Qwen 9B and 27B: 126 Sherlock jobs (IDs in the local
-  `logs/submit_math_{10x,baseline}.log`, none fetched yet), Gemini locally in
-  `results/math_fix_runs/`, and InternVL 2B on decimate.
+- **Sherlock reruns:** 126 jobs, a baseline and a 10-run job per model and language. IDs
+  are in the local `logs/submit_math_{10x,baseline}.log`. All 63 baselines are finished.
+  Random runs still to come: Gemma 26B German, Gemma 31B (all languages), InternVL 38B
+  English, and Qwen 4B, 9B and 27B (all languages). InternVL 38B Spanish is finished but
+  not fetched.
+- **Likely to run out of time:** the 10-run Qwen 4B and 9B jobs have 4 hours but need about
+  4 to 7 or more. Qwen 27B has 10 hours and may need 9 to 13. Finished runs are kept, so
+  submit only the missing ones, with a longer limit.
+- **Restarted jobs** can hold an extra run from before the restart. For Gemma E2B English
+  (`57592340`), `0001` was dropped and the ten runs after the restart were kept.
+- Assembled runs are in the local `results/math_fix_runs/sherlock/MODEL/`. Gemini German and
+  Spanish are in `results/math_fix_runs/v1/`. InternVL 2B is on decimate.
 - The Qwen math reruns use the fixed thinking code, so the old-prompt math in the
   remaining thinking-fix jobs is not needed. Their other five tasks are.
 - GPT 5.3, GPT 5.5, Molmo2 and the four TinyLLaVA 2.4B folders won't be rerun and keep

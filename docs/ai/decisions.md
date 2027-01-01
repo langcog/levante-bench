@@ -53,8 +53,10 @@ Decided by David, 2026-12-31. See [v1-1](handoffs/v1-1-known-good.md).
 
 **All math in `v1-1` uses the new math prompts.** `v1` keeps the paper's prompts.
 Old math is replaced as each model and language finishes its reruns. Exceptions: GPT 5.3,
-GPT 5.5, Molmo2 and TinyLLaVA 2.4B keep old-prompt math, marked as such, and Gemini 2.5
-Pro has no math in `v1-1` because it can't be rerun. Decided by David, 2026-12-31.
+GPT 5.5, Molmo2 and TinyLLaVA 2.4B keep old-prompt math, marked as such. Gemini 2.5
+Pro is omitted from `v1-1`; its paper runs stay in `results/v1`. Flash is kept only
+as `gemini_3_flash_preview`. Decided by David, 2026-12-31; 2.5 Pro folders removed
+2027-01-01.
 Progress: [v1-1](handoffs/v1-1-known-good.md#math-prompts).
 
 **`data/responses/v1/` is frozen**, and the download script refuses to overwrite it.

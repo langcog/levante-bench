@@ -2,6 +2,20 @@
 title: "pilot analyses"
 format: html
 editor: source
+params:
+  # Results folders, in order; each model is read from the first that has it.
+  # "v1" alone reproduces the paper.
+  results_dirs: "v1-1/v1,v1"
+  # Where figures and the tables behind them are written.
+  out_dir: "figs"
+  # Optional CSV of models the model_info sheet lacks, with the columns
+  # model_class, model, model_name, n_params, class_colour, name_colour.
+  extra_models: ""
+  # Children's response distributions. These files need the item_original and
+  # n_ppts columns, which exports made before May 2026 lack.
+  distrib_dir: "data/responses/v1/responses_by_ability"
+  # Regular expression for result files to leave out, matched against MODEL/RUN/FILE.
+  exclude: ""
 ---
 
 ```{r}
@@ -77,16 +91,35 @@ manifest <- read_csv(here("data", "assets", "manifest.csv")) |>
     item_uid
   )) |> 
   distinct()
-models <- googlesheets4::read_sheet(ss = "1T3DZzlBDuSFQrZwmby-IZ4Oi2s_7JBffQeoM1bwegJc",
-                          sheet = "model_info") |> 
-  write_csv(here("data", "model_info.csv"))
+# The sheet is public. If it can't be reached, use the copy saved by the last run.
+googlesheets4::gs4_deauth()
+models <- tryCatch(
+  googlesheets4::read_sheet(ss = "1T3DZzlBDuSFQrZwmby-IZ4Oi2s_7JBffQeoM1bwegJc",
+                            sheet = "model_info") |> 
+    write_csv(here("data", "model_info.csv")),
+  error = \(e) read_csv(here("data", "model_info.csv"), show_col_types = FALSE)
+)
+
+if (nzchar(params$extra_models)) {
+  extra <- read_csv(here(params$extra_models), col_types = cols(.default = "c"))
+  models <- bind_rows(models, extra |> select(model_class, model, model_name, n_params))
+  add_colours <- function(scale, names, colours) {
+    new <- set_names(colours, names)[!names %in% names(scale) & !is.na(colours)]
+    c(scale, new[unique(names(new))])
+  }
+  MOD_CLS_SCALE <- add_colours(MOD_CLS_SCALE, extra$model_class, extra$class_colour)
+  MOD_NAM_SCALE <- add_colours(MOD_NAM_SCALE, extra$model_name, extra$name_colour)
+}
 ```
 
 ```{r}
 # v1 holds the paper's runs and v1-1 everything newer. v1-1 also has copies of paper
 # runs, so each model folder is read from the first place that has it.
-# Set to "v1" to reproduce the paper.
-results_dirs <- c("v1-1/v1", "v1")
+results_dirs <- str_split_1(params$results_dirs, ",")
+
+out_dir <- here(params$out_dir)
+dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
+save_table <- function(df, name) write_csv(df, file.path(out_dir, str_c(name, ".csv")))
 
 list_results <- function(pattern) {
   map(results_dirs, \(d) tibble(
@@ -95,11 +128,13 @@ list_results <- function(pattern) {
   )) |> 
     list_rbind() |> 
     mutate(folder = str_remove(file, "/.*")) |> 
-    filter(dir == first(dir), .by = folder)
+    filter(dir == first(dir), .by = folder) |> 
+    filter(!nzchar(params$exclude) | !str_detect(file, params$exclude))
 }
 
+# Same-different is not one of the six tasks here; its items are not in the manifest.
 results_files <- list_results("*.csv$") |> 
-  filter(!str_detect(file, "(summary|checkpoint|by-type|-tl/)"))
+  filter(!str_detect(file, "(summary|checkpoint|by-type|-tl/|same-different-selection)"))
 
 all_results <- map2(results_files$dir, results_files$file, \(d, f) {
     if (str_detect(f, "append_resampling")) return(NULL)
@@ -319,8 +354,9 @@ p_acc <- all_results_summary |>
        y = "Accuracy",
        col = "Model class")
 
-ggsave(here("figs", "accuracy.png"), p_acc,
+ggsave(file.path(out_dir, "accuracy.png"), p_acc,
        width = 7, height = 4, units = "in")
+save_table(all_results_bymodel, "accuracy")
 
 p_acc
 ```
@@ -358,6 +394,15 @@ all_results_difficulty <- all_results_join |>
          item_uid = ifelse(task_id == "mrot", str_remove(item_uid, "(?<=[0-9]{3})_.*"), item_uid)) |> 
   left_join(item_params, by = join_by(task_id, item_uid)) |> 
   mutate(is_correct = as.numeric(is_correct))
+
+# One row per answer in every language, for resampling items outside this document.
+all_results_join_full |> 
+  mutate(item_uid_orig = item_uid,
+         item_uid = ifelse(task_id == "mrot", str_remove(item_uid, "(?<=[0-9]{3})_.*"), item_uid)) |> 
+  left_join(item_params, by = join_by(task_id, item_uid)) |> 
+  select(language, task, model_class, model_name, n_params_num, run_id,
+         item_uid, item_uid_orig, trial_type, is_correct, chance_level, difficulty) |> 
+  save_table("trials")
 ```
 
 ```{r}
@@ -409,8 +454,9 @@ p_corr <- cor_results |>
        y = "Accuracy-item easiness correlation",
        col = "Model class")
 
-ggsave(here("figs", "item_cor.png"), p_corr,
+ggsave(file.path(out_dir, "item_cor.png"), p_corr,
        width = 7, height = 4, units = "in")
+save_table(cor_summary, "item_cor")
 
 p_corr
 ```
@@ -534,6 +580,14 @@ est_sumscores |>
 human_est <- est_sumscores |> 
   group_by(task) |> 
   summarise(accuracy = mean(accuracy, na.rm = T))
+
+# Children's expected accuracy on each item, to pair with the answer table.
+item_by_group_cross |> 
+  select(task, est_scores) |> 
+  unnest(est_scores) |> 
+  group_by(task, item_uid) |> 
+  summarise(accuracy = mean(prob), .groups = "drop") |> 
+  save_table("human_items")
 ```
 
 ```{r eval=F}
@@ -768,8 +822,12 @@ p_task_out <- (p_tasks | p_task_acc) +
   plot_annotation(tag_levels = "A") &
   scale_y_continuous(breaks = c(0, .25, .5, .75, 1))
 
-ggsave(here("figs", "task_cor.png"), p_task_out,
+ggsave(file.path(out_dir, "task_cor.png"), p_task_out,
        width = 7, height = 2.8, units = "in")
+save_table(mh_cors_summary, "task_cor")
+save_table(all_summary, "task_cor_accuracy")
+save_table(human_est, "human_task_accuracy")
+save_table(as_tibble(human_sh_ci), "human_splithalf")
 
 p_task_out
 ```
@@ -828,8 +886,9 @@ p_leader <- all_accuracy |>
         axis.text.x = element_blank(),
         axis.ticks.x = element_blank())
 
-ggsave(here("figs", "leaderboard.png"), p_leader,
+ggsave(file.path(out_dir, "leaderboard.png"), p_leader,
        width = 2.5, height = 5, units = "in")
+save_table(all_accuracy, "leaderboard")
 
 p_leader
 ```
@@ -837,10 +896,12 @@ p_leader
 
 # Response distributions
 ```{r}
-option_keys <- list.files(here("data", "responses", "v1", "responses_by_ability"), 
+option_keys <- list.files(here(params$distrib_dir), 
                             pattern = "*option_key.csv$") |> 
+  # Other tasks' keys have different column types and can't be combined.
+  keep(\(f) str_remove(f, "_.*") %in% names(task_relabel)) |> 
   map(\(f) {
-    read_csv(here("data", "responses", "v1", "responses_by_ability", f), 
+    read_csv(here(params$distrib_dir, f), 
                     show_col_types = F) |> 
       mutate(task_id = f |> str_remove("_.*"))
     }) |> 
@@ -863,9 +924,10 @@ option_keys <- list.files(here("data", "responses", "v1", "responses_by_ability"
          !str_detect(item_uid, "_story[0-9]")) |> 
   distinct()
 
-distribs <- list.files(here("data", "responses", "v1", "responses_by_ability"), 
+distribs <- list.files(here(params$distrib_dir), 
                             pattern = "*proportions_by_ability.csv$") |> 
-  map(\(f) read_csv(here("data", "responses", "v1", "responses_by_ability", f), 
+  keep(\(f) str_remove(f, "_.*") %in% names(task_relabel)) |> 
+  map(\(f) read_csv(here(params$distrib_dir, f), 
                     show_col_types = F)) |> 
   list_rbind() |> 
   pivot_longer(cols = starts_with("image"),
@@ -973,8 +1035,10 @@ p_distrib <- kl_summary |>
   theme(axis.text.x = element_text(hjust = 1, angle = 45)) +
   guides(colour = guide_legend(ncol = 2))
 
-ggsave(here("figs", "distrib.png"), p_distrib,
+ggsave(file.path(out_dir, "distrib.png"), p_distrib,
        width = 8, height = 4, units = "in")
+save_table(kl_summary, "kl")
+save_table(model_human_kl, "kl_items")
 
 p_distrib
 ```
@@ -996,7 +1060,7 @@ p_dist_ability <- kl_summary |>
              labeller = as_labeller(task_relabel)) +
   labs(x = "Log parameters", y = "KL divergence", col = "Ability bin")
 
-ggsave(here("figs", "ability.png"), p_dist_ability,
+ggsave(file.path(out_dir, "ability.png"), p_dist_ability,
        width = 8, height = 4, units = "in")
 
 p_dist_ability
@@ -1047,7 +1111,7 @@ p_kl_ability <- kl_summary |>
 p_distrib_out <- (p_kl_param / p_kl_ability) +
   plot_annotation(tag_levels = "A")
 
-ggsave(here("figs", "distrib_new.png"), p_distrib_out,
+ggsave(file.path(out_dir, "distrib_new.png"), p_distrib_out,
        width = 8, height = 5, units = "in")
 
 p_distrib_out
@@ -1093,15 +1157,22 @@ p_xling <- all_results_cmp_wide |>
   scale_shape_discrete(labels = c("German", "Spanish")) +
   labs(x = "English accuracy", y = "Other language accuracy", col = "Model", shape = "Language")
 
-ggsave(here("figs", "xling.png"), p_xling,
+ggsave(file.path(out_dir, "xling.png"), p_xling,
        width = 8, height = 4.5, units = "in")
+save_table(all_results_cmp_wide, "xling")
 
 p_xling
 ```
 
 # By trial type
 ```{r}
-trog_tt <- read_csv(here("data", "assets", "trog_type.csv"))
+# Without this file, sentence understanding has no subtypes below.
+trog_tt_file <- here("data", "assets", "trog_type.csv")
+trog_tt <- if (file.exists(trog_tt_file)) {
+  read_csv(trog_tt_file)
+} else {
+  tibble(item_uid = character(), trial_class = character())
+}
 ```
 
 ```{r}
@@ -1205,8 +1276,9 @@ p_tt_rank <- results_tt_summary |>
   guides(colour = guide_legend(nrow = 3)) +
   theme(legend.position = "bottom")
 
-ggsave(here("figs", "trial_type.png"), p_tt_rank,
+ggsave(file.path(out_dir, "trial_type.png"), p_tt_rank,
        width = 6.3, height = 7, units = "in")
+save_table(bind_rows(results_tt_summary, human_tt_summary), "trial_type")
 
 p_tt_rank
 ```

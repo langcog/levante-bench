@@ -84,4 +84,10 @@ htmlcov/
 /revision_notebook.qmd
 /revision_notebook.html
 /revision_notebook_files/
+
+# Private preprint addendum draft and its tables (unpublished results)
+/addendum/
 .positai
+
+/.quarto/
+**/*.quarto_ipynb

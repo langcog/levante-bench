@@ -152,15 +152,14 @@ json_files <- list_results("*responses.json$") |>
 all_json <- map2(json_files$dir, json_files$file, \(d, f) {
   json <- read_json(here("results", d, f), simplifyVector = TRUE)
   synthetic <- map_lgl(json, \(j) str_detect(j$trial_id, "synthetic"))
+  # Some answers have extra fields (number line, API retries); keep the shared ones.
+  fields <- reduce(map(json[!synthetic], names), intersect)
   df <- json[!synthetic] |> 
-    map(\(j) {
-      j$api_adaptive_retry_used <- NULL
-      j
-    }) |> 
+    map(\(j) j[fields]) |> 
     as_tibble() |> t() |> 
     as_tibble(rownames = "trial_unique",
               .name_repair = "universal_quiet") |> 
-    `colnames<-`(value = c("trial_unique", json[[1]] |> names())) |> 
+    `colnames<-`(value = c("trial_unique", fields)) |> 
     mutate(filepath = f)
 }) |> list_rbind() |> 
   mutate(model = filepath |> str_remove("(-es|-de)?/.*"),

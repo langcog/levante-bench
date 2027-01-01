@@ -51,6 +51,12 @@ only where it differs from the paper. Applies to results and children's data.
 `results/v1-1/v1/` if it is there and from `results/v1/` otherwise. Never pool both.
 Decided by David, 2026-12-31. See [v1-1](handoffs/v1-1-known-good.md).
 
+**All math in `v1-1` uses the new math prompts.** `v1` keeps the paper's prompts.
+Old math is replaced as each model and language finishes its reruns. Exceptions: GPT 5.3,
+GPT 5.5, Molmo2 and TinyLLaVA 2.4B keep old-prompt math, marked as such, and Gemini 2.5
+Pro has no math in `v1-1` because it can't be rerun. Decided by David, 2026-12-31.
+Progress: [v1-1](handoffs/v1-1-known-good.md#math-prompts).
+
 **`data/responses/v1/` is frozen**, and the download script refuses to overwrite it.
 Rationale: not recorded. Source: [releases.md](../releases.md). One exception,
 2026-12-31: the vocabulary model was replaced to match the paper

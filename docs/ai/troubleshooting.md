@@ -123,6 +123,20 @@ Checked on 2026-12-31 unless noted. Problems with their own guide:
   which applies the budget. `configs/experiments/qwen35_4b.yaml` uses
   `batch_size: 1`.
 
+## Gemini
+
+### `gemini_pro` runs are really Gemini 3 Flash
+
+- **Symptom:** `gemini_pro` runs made since May 2026 behave like Gemini 3 Flash.
+- **Cause, verified 2026-12-31:** `af979fb` (2026-05-04) changed `hf_name` in
+  `configs/models/gemini_pro.yaml` from `gemini-2.5-pro` to `gemini-3-flash-preview`.
+  `metadata.json` records only the config name. The paper's `gemini_pro` runs finished
+  before the change. The math reruns of 2026-12-30 and 12-31 came after it.
+- **Solution:** treat later `gemini_pro` output as Flash. Don't rerun 2.5 Pro with
+  `gemini25_pro.yaml`: Google shut it down on 2026-12-01 and
+  [sends those requests to Gemini 3.8 Flash](https://ai.google.dev/gemini-api/docs/deprecations)
+  without an error. Leave `gemini_pro.yaml` alone until the running math job ends.
+
 ## Children's data
 
 ### `v1` vocabulary item values come from the Spanish model

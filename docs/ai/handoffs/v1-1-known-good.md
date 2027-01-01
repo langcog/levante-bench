@@ -63,7 +63,42 @@ objects matched locally, and `results/v1-1/qwen_fix/` was gone.
 - Other checkouts may still have the moved files in their local `results/v1`. Don't
   sync those folders back to the bucket.
 
+### Math prompts
+
+All `v1-1` math should use the new prompts, apart from the
+[exceptions](../decisions.md). As of 2026-12-31, only `gemini_3_flash_preview` in
+`results/v1-1/v1/` has been switched. The rest still have the **old** ones, including the
+Qwen thinking-fix runs, which set `LEVANTE_MATH_FIXES=none`. `results/v1-1/v1_math_fix/`
+has new-prompt math, one run per model and language.
+
+To switch a model, run this from the repo root, without `--apply` first to see the plan:
+`python3 scripts/analysis/replace_math.py MODEL --new RUNS_DIR --apply`. Then upload the
+model folder and compare checksums. The script checks items, language and option order, and
+counts unreadable answers. Compare token limits and answer format yourself.
+
+- **`gemini_pro` has called Gemini 3 Flash since 2026-05-04**
+  ([details](../troubleshooting.md)). Flash's new math came from
+  `results/math_fix_runs/v1/gemini_pro`, whose 512-token thinking budget was the default
+  when the paper's Flash runs were made. `math_fix_runs/v1/gemini3_flash` used 128.
+- The German and Spanish `gemini_pro` math runs are also Flash. David chose to let them
+  finish and relabel them as Flash. `v1_math_fix/gemini_pro*` are Flash too.
+
+- New-prompt baselines and 10 random runs were submitted for 64 of the 72 model
+  folders in `v1-1/v1/`, and for Qwen 9B and 27B: 126 Sherlock jobs (IDs in the local
+  `logs/submit_math_{10x,baseline}.log`, none fetched yet), Gemini locally in
+  `results/math_fix_runs/`, and InternVL 2B on decimate.
+- The Qwen math reruns use the fixed thinking code, so the old-prompt math in the
+  remaining thinking-fix jobs is not needed. Their other five tasks are.
+- GPT 5.3, GPT 5.5, Molmo2 and the four TinyLLaVA 2.4B folders won't be rerun and keep
+  old-prompt math. The eighth folder, `gemini_pro-flash-lite`, has no math.
+
 ## Next
 
-Fetch and check later Qwen 4B/9B/27B thinking-fix jobs, then copy the
-verified runs into `results/v1-1/v1/`. Leave `results/v1` unchanged.
+`scripts/analysis/publish_qwen_fix.py` fetches finished Qwen thinking-fix jobs into
+`results/v1_qwen_fix/` only. Check new runs there and copy them into
+`results/v1-1/v1/`. Leave `results/v1` unchanged.
+
+Added so far for Qwen 4B, 2026-12-31: 17 of 69 English runs, 1 German and 2 Spanish.
+9B and 27B: none yet. Because analyses read a model from `v1-1` once its folder
+exists, Qwen 4B results rest on these partial sets until the rest are copied.
+Don't replace 0.8B German `0009`; `v1-1` keeps that job's first run on purpose.

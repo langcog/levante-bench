@@ -3,6 +3,9 @@
 Reads job IDs from logs/qwen_fix_jobs_2026-12-31.tsv. A run is published
 only after the job exits 0 and the run folder has all six task files with
 the expected item counts. Markers stay in logs/qwen_fix_published/.
+
+Makes one pass. Run it again for later jobs, but not in a loop: Sherlock's rules for
+automated tools forbid unattended polling.
 """
 
 from __future__ import annotations
@@ -11,7 +14,6 @@ import csv
 import json
 import shutil
 import subprocess
-import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -122,12 +124,5 @@ def publish_once() -> int:
     return remaining
 
 
-def main() -> None:
-    while True:
-        if publish_once() == 0:
-            break
-        time.sleep(300)
-
-
 if __name__ == "__main__":
-    main()
+    publish_once()

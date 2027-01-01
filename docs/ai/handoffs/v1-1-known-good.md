@@ -91,7 +91,8 @@ counts unreadable answers. Compare token limits and answer format yourself.
   not fetched.
 - **Likely to run out of time:** the 10-run Qwen 4B and 9B jobs have 4 hours but need about
   4 to 7 or more. Qwen 27B has 10 hours and may need 9 to 13. Finished runs are kept, so
-  submit only the missing ones, with a longer limit.
+  submit only the missing ones, with a longer limit, once those jobs end. David approved
+  this on 2026-12-31.
 - **Restarted jobs** can hold an extra run from before the restart. For Gemma E2B English
   (`57592340`), `0001` was dropped and the ten runs after the restart were kept.
 - Assembled runs are in the local `results/math_fix_runs/sherlock/MODEL/`. Gemini German and
@@ -104,7 +105,8 @@ counts unreadable answers. Compare token limits and answer format yourself.
 ## Next
 
 `scripts/analysis/publish_qwen_fix.py` fetches finished Qwen thinking-fix jobs into
-`results/v1_qwen_fix/` only. Check new runs there and copy them into
+`results/v1_qwen_fix/` only. It makes one pass; the copy that ran in a loop was stopped on
+2026-12-31, 4:30 PM, because Sherlock forbids unattended polling. Check new runs there and copy them into
 `results/v1-1/v1/`. Leave `results/v1` unchanged.
 
 Added so far for Qwen 4B, 2026-12-31: 17 of 69 English runs, 1 German and 2 Spanish.

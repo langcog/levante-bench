@@ -143,7 +143,7 @@ def main(action, output, version, experiment):
             )
         )
         OmegaConf.save(cfg, out / "experiment.yaml", resolve=True)
-        with csv_path.open() as handle:
+        with csv_path.open(encoding="utf-8") as handle:
             answers = sum(1 for _ in csv.DictReader(handle))
         boards = sds_pairs.bank_boards(version)
         if cfg.get("max_boards"):
@@ -198,7 +198,7 @@ def main(action, output, version, experiment):
     if len(results) < len(cfg.models):
         raise RuntimeError("Missing model outputs")
     for summary in results.values():
-        with Path(summary).open() as f:
+        with Path(summary).open(encoding="utf-8") as f:
             completed = {row["task_id"] for row in csv.DictReader(f)}
         if set(cfg.tasks) - completed:
             raise RuntimeError(
@@ -207,7 +207,7 @@ def main(action, output, version, experiment):
         if experiment.endswith("_forced.yaml"):
             task_csv = Path(summary).with_name("vocab.csv").parent
             for task in cfg.tasks:
-                with (task_csv / f"{task}.csv").open() as handle:
+                with (task_csv / f"{task}.csv").open(encoding="utf-8") as handle:
                     methods = {row["parse_method"] for row in csv.DictReader(handle)}
                 if methods != {"choice_binary_logits_forced"}:
                     raise RuntimeError(

@@ -1,0 +1,12 @@
+# Same-and-different pair matching for InternVL 3.5 38B. Ten card orders, distinct pairs.
+sds_pairs: true
+models:
+  - name: internvl35
+    size: 38B
+    dtype: bfloat16
+    attn_implementation: sdpa
+    max_new_tokens: 1024
+tasks: [same-different-selection]
+distinct: true
+orders: 10
+seed: 0

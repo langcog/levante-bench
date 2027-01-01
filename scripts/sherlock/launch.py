@@ -92,6 +92,18 @@ SDS_PAIR_EXPERIMENTS = {
     "sherlock_sds_ministral_14b_chat_norestate.yaml",
     "sherlock_sds_ministral_14b_game_chat_norestate.yaml",
     "sherlock_sds_molmo2_7b.yaml",
+    "sherlock_sds_gemma4_26b_orders10.yaml",
+    "sherlock_sds_internvl35_8b_orders10.yaml",
+    "sherlock_sds_internvl35_14b_orders10.yaml",
+    "sherlock_sds_internvl35_38b_orders10.yaml",
+    "sherlock_sds_ministral_14b_orders10.yaml",
+    "sherlock_sds_qwen35_4b_orders10.yaml",
+    "sherlock_sds_qwen35_9b_orders10.yaml",
+    "sherlock_sds_qwen35_27b_orders10.yaml",
+    "sherlock_sds_molmo2_7b_orders10.yaml",
+    "sherlock_sds_smolvlm2_256m_orders10.yaml",
+    "sherlock_sds_smolvlm2_500m_orders10.yaml",
+    "sherlock_sds_smolvlm2_2b_orders10.yaml",
 }
 LARGE_EXPERIMENTS.update(SDS_PAIR_EXPERIMENTS)
 SDS_PAIR_INPUTS = (
@@ -461,6 +473,9 @@ def main():
             minutes = 360 if ten else 120
         else:
             minutes = 240 if ten else 60
+        if "topup_qwen35_9b_de" in name:
+            # Seven German runs took about an hour each; 4 hours already timed out.
+            minutes = 720
     if a.action == "eval" and a.experiment == "sherlock_qwen35_4b_rerun.yaml":
         # Six tasks, one question at a time, with thinking: about 650 answers.
         minutes = 480
@@ -492,6 +507,10 @@ def main():
         }:
             # Two card orders: Gemma 4 31B took 44 minutes for ten.
             minutes = 180
+        if "orders10" in (a.experiment or ""):
+            # Ten card orders are about five times the two-order jobs.
+            name = a.experiment or ""
+            minutes = 480 if any(tag in name for tag in ("27b", "26b", "31b", "38b")) else 360
     opts = ["sbatch", "--parsable", "--job-name=lb-" + a.action, f"--time={minutes}"]
     if a.split_runs:
         opts.append("--array=1-10")

@@ -1,0 +1,15 @@
+# Three more true-random math runs. Job 57594548 kept seven complete runs.
+models:
+  - name: qwen35
+    size: 4B
+    dtype: bfloat16
+    attn_implementation: sdpa
+    max_new_tokens: 1024
+    thinking_budget: 512
+tasks: [egma-math]
+task_overrides:
+  __all__:
+    prompt_language: en
+batch_size: 1
+num_runs: 3
+true_random_option_order: true

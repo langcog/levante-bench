@@ -1,6 +1,6 @@
 # Curated results/v1-1
 
-Last updated 2026-12-31. Branch: `sds`. `results/` is git-ignored.
+Last updated 2027-01-01. Branch: `addendum`. `results/` is git-ignored.
 
 ## Goal
 
@@ -46,7 +46,7 @@ objects matched locally, and `results/v1-1/qwen_fix/` was gone.
 - 8,209 files added to `results/v1` since 2026-06-05 are now in `v1-1`, locally and
   in the bucket, with matching checksums. Most were already there. 47 more went to
   `results/v1-1/v1/`. All December Qwen3.5 German and Spanish runs went to
-  `results/v1-1/qwen_thinking_bug/`; don't use them for new analyses.
+  `results/v1-1/qwen_thinking_bug/`. That local folder was deleted on 2027-01-01.
 - The `results/v1` copies are deleted, locally and in the bucket. The bucket keeps
   deleted objects for 7 days. The names and generations needed to restore them are
   in the local `results/v1-1/deleted_from_bucket_v1.txt`, and old and new paths in
@@ -101,6 +101,22 @@ counts unreadable answers. Compare token limits and answer format yourself.
   remaining thinking-fix jobs is not needed. Their other five tasks are.
 - GPT 5.3, GPT 5.5, Molmo2 and the four TinyLLaVA 2.4B folders won't be rerun and keep
   old-prompt math. The eighth folder, `gemini_pro-flash-lite`, has no math.
+- On 2027-01-01 the Gemini 2.5 Pro folders `gemini_pro`, `gemini_pro-de` and
+  `gemini_pro-es` were removed from `results/v1-1/v1/`. Flash stays in
+  `gemini_3_flash_preview`: baseline and `0001`–`0009` have all six tasks,
+  and `0010` is math only. The paper 2.5 Pro runs remain in `results/v1`.
+
+## SDS pair matching
+
+On 2026-12-31, English SDS jobs were submitted for models that did not yet
+have a ten-order distinct-pair run. SDS has no separate fixed-order
+baseline; each job is seed 0 with `orders: 10` and `distinct: true`.
+IDs are in `logs/submit_sds_orders10.log`. Snapshot `run.aoMxlmgRI3`.
+Jobs `57601964` through `57602460`. A job ID is not a finished run.
+
+Skipped because a ten-order distinct file already exists: Gemma 4 E2B,
+E4B and 31B, InternVL 3.5 1B, 2B and 4B, Ministral 3B and 8B, Qwen3.5
+0.8B and 2B, TinyLLaVA 3.1B. Hosted Gemini and GPT were not submitted.
 
 ## Next
 

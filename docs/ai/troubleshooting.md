@@ -179,6 +179,18 @@ Checked on 2026-12-31 unless noted. Problems with their own guide:
 - **Solution:** don't average the two sets. Leave `results/v1` alone and use
   `scripts/run_math_fix_internvl35_2b_3090.sh`, which also has the fixed prompts.
 
+### A finished SDS job fails while counting answers
+
+- **Symptom:** job `57602208` wrote all 900 Qwen3.5 27B SDS answers, then
+  exited 1 with `UnicodeDecodeError: 'ascii' codec can't decode byte 0xe2`.
+- **Cause, verified 2027-01-01:** `scripts/sherlock/compute.py` opened the
+  result CSV with the job's default encoding. On Sherlock that was ASCII.
+  `sds_pairs.py` writes UTF-8, and two saved responses contained an em dash.
+- **Solution:** open the Sherlock result CSVs as UTF-8. The completed
+  `57602208` CSV is usable; that job does not need a rerun.
+- **Verification:** fetched `~/levante-sherlock-results/57602208/sds_pairs.csv`
+  and read 900 UTF-8 rows, 30 boards, orders 0–9.
+
 ### A new experiment file is rejected as untracked
 
 - **Symptom:** `specify a tracked --experiment FILE.yaml`.

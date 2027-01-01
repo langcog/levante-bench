@@ -100,7 +100,10 @@ counts unreadable answers. Compare token limits and answer format yourself.
 - The Qwen math reruns use the fixed thinking code, so the old-prompt math in the
   remaining thinking-fix jobs is not needed. Their other five tasks are.
 - GPT 5.3, GPT 5.5, Molmo2 and the four TinyLLaVA 2.4B folders won't be rerun and keep
-  old-prompt math. The eighth folder, `gemini_pro-flash-lite`, has no math.
+  old-prompt math.
+- On 2027-01-01 the SDS-only `gemini_pro-flash-lite` folder was removed from
+  `results/v1-1/v1/`. It was a July Gemini 3.1 Flash-Lite Preview run, not
+  Gemini 3.5 Flash-Lite.
 - On 2027-01-01 the Gemini 2.5 Pro folders `gemini_pro`, `gemini_pro-de` and
   `gemini_pro-es` were removed from `results/v1-1/v1/`. Flash stays in
   `gemini_3_flash_preview`: baseline and `0001`–`0009` have all six tasks,

@@ -29,6 +29,7 @@ dashboard shows results. See the [README](../../README.md).
   - [Stories with scene pictures](handoffs/stories-scene-images.md)
   - [Qwen paper rerun](handoffs/qwen-fix-rerun.md)
   - [Curated results/v1-1](handoffs/v1-1-known-good.md)
+  - [Preprint addendum](handoffs/preprint-addendum.md)
 
 ## Where to look
 
